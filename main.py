@@ -40,7 +40,7 @@ def format_duration(duration_ms):
     return f"{minutes}:{seconds:02}"
 
 
-with open("listening_history.csv", newline="", encoding="utf-8") as file:
+with open("fake_data.csv", newline="", encoding="utf-8") as file:
     reader = csv.DictReader(file)
     rows = list(reader)
 
