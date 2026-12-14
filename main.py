@@ -13,28 +13,28 @@ GENRE_EMOJIS = {
 
 def load_tracks(path):
     with open(path, newline="", encoding="utf-8-sig") as file:
-        reader = csv.DictReader(file)
-        required = {"genre", "year"}
+        reader = csv.DictReader(file, delimiter=";")
+        required = {"Genre", "Year"}
         missing = required - set(reader.fieldnames or [])
         if missing:
             raise ValueError(f"Missing CSV columns: {', '.join(sorted(missing))}")
         rows = list(reader)
 
     for line_number, row in enumerate(rows, start=2):
-        year = (row["year"] or "").strip()
+        year = (row["Year"] or "").strip()
         if year:
             if not year.isascii() or not year.isdigit() or len(year) != 4 or int(year) == 0:
                 raise ValueError(f"Row {line_number}: year must be four digits or blank.")
-            row["year"] = int(year)
+            row["Year"] = int(year)
         else:
-            row["year"] = None
+            row["Year"] = None
     return rows
 
 
 def count_tracks_by_genre(rows):
     counts = {}
     for row in rows:
-        genre = (row["genre"] or "").strip() or "Unknown"
+        genre = (row["Genre"] or "").strip() or "Unknown"
         counts[genre] = counts.get(genre, 0) + 1
     return counts
 
@@ -42,7 +42,7 @@ def count_tracks_by_genre(rows):
 def count_tracks_by_decade(rows):
     counts = {}
     for row in rows:
-        year = row["year"]
+        year = row["Year"]
         decade = f"{year // 10 * 10}s" if year is not None else "Unknown"
         counts[decade] = counts.get(decade, 0) + 1
     return counts
@@ -58,8 +58,8 @@ def print_counts(title, counts, total):
 def playlist_conclusion(rows):
     counts = {}
     for row in rows:
-        genre = (row["genre"] or "").strip()
-        year = row["year"]
+        genre = (row["Genre"] or "").strip()
+        year = row["Year"]
         if not genre or year is None:
             continue
         combination = (year // 10 * 10, genre)
