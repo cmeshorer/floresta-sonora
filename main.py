@@ -14,7 +14,7 @@ GENRE_EMOJIS = {
 def load_tracks(path):
     with open(path, newline="", encoding="utf-8-sig") as file:
         reader = csv.DictReader(file)
-        required = {"track", "artist", "genre", "year"}
+        required = {"genre", "year"}
         missing = required - set(reader.fieldnames or [])
         if missing:
             raise ValueError(f"Missing CSV columns: {', '.join(sorted(missing))}")

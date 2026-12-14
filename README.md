@@ -30,18 +30,19 @@ No additional packages are needed.
 
 ## 💾 Data
 
-Use a UTF-8 CSV with **one row per song**, with these columns:
+Use a UTF-8 CSV with **one row per song**. Only the `genre` and `year` columns are required:
 
 ```csv
-track,artist,genre,year
-Clouds over Platform Nine,Juniper Transit Trio,Jazz,1974
+genre,year
+Jazz,1974
 ```
 
-- `track`, `artist`: song title and artist name.
 - `genre`: any genre label; leave blank if unknown. Labels are counted as written after trimming surrounding spaces.
 - `year`: release year as four digits, such as `1974`; leave blank if unknown. For example, `1974` belongs to the `1970s`.
 
-Extra columns are ignored. Each row counts once, so remove duplicate entries if you want each song counted only once. If a value contains a comma, wrap it in double quotes.
+Both column headers must be present, but individual values can be blank and will appear as `Unknown`. Other columns, such as `track`, `artist`, `album`, or `duration_ms`, are optional and ignored by the analysis.
+
+Each row counts once, so remove duplicate entries if you want each song counted only once. If a value contains a comma, wrap it in double quotes.
 
 Apple Music exports need to be converted to this CSV structure first; the script does not read Apple's text or XML exports directly. Use the release year, not the date added or last played. A reissue's year may differ from the original release year.
 
