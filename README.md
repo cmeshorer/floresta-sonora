@@ -1,57 +1,50 @@
 # 🎶 Listening History Explorer
 
-A Python project for exploring music library listening data through analysis and visualization.
+A small Python project analyzing the user's favorite songs by genre and release decade.
 
 ## ☑️ Project goal
 
-Ask a question about music, analyze a dataset that can help answer it, and present a finding with a visualization.
+Answer: **Which genres and decades make up your favorite songs?**
+
+Provide a playlist of your favorite songs to explore the genres and release decades represented in it.
 
 ## 🔄 Current status
 
-The script currently reads `fake_data.csv` and summarizes plays by day and track. It also reports the longest and shortest songs and the most played genre.
+The script prints the number and percentage of songs in each genre and release decade. Genres are sorted by song count; decades are sorted chronologically. Missing genres or years appear as `Unknown` and are included in the percentage totals.
 
 ## ▶️ Run
 
-From the project folder, run:
+With Python 3, run the fictional sample from the project folder:
 
 ```bash
 python3 main.py
 ```
 
-## 💾 Data
-
-### Input CSV format
-
-Use a UTF-8 CSV with one row per play and the following header:
-
-```csv
-played_at,track,artist,album,duration_ms,genre
-```
-
-- `played_at`: play timestamp in `YYYY-MM-DD HH:MM:SS` format.
-- `track`, `artist`: track title and artist name.
-- `album`: album name (it can be blank).
-- `genre`: any genre label, such as `Jazz`, `Funk`, `Hip-Hop`, or `Soul`.
-- `duration_ms`: track duration as an integer number of milliseconds (for example, `390000` for 6:30).
-
-Repeated plays are separate rows; the script counts these rows rather than reading a `play_count` value.
-
-Example row (fictional play timestamp):
-
-```csv
-2026-11-10 21:27:00,Clouds over Platform Nine,Juniper Transit Trio,Windows in Motion,274000,Jazz
-```
-
-If a text value contains a comma, wrap that value in double quotes, as required by CSV format.
-
-### Use your own library
-
-Users will be able to supply their own CSV using the format above. Choosing a file with `--input` is planned but not implemented yet:
+To analyze your own playlist CSV locally:
 
 ```bash
-python3 main.py --input data/local/my_library.csv
+python3 main.py --input /path/to/your/playlist.csv
 ```
 
-For now, `python3 main.py` always reads `fake_data.csv` from the current working directory.
+No additional packages are needed.
 
-Keep personal listening data out of public commits. The example row above uses fictional listening values.
+## 💾 Data
+
+Use a UTF-8 CSV with **one row per song**, with these columns:
+
+```csv
+track,artist,genre,year
+Clouds over Platform Nine,Juniper Transit Trio,Jazz,1974
+```
+
+- `track`, `artist`: song title and artist name.
+- `genre`: any genre label; leave blank if unknown. Labels are counted as written after trimming surrounding spaces.
+- `year`: release year as four digits, such as `1974`; leave blank if unknown. For example, `1974` belongs to the `1970s`.
+
+Extra columns are ignored. Each row counts once, so remove duplicate entries if you want each song counted only once. If a value contains a comma, wrap it in double quotes.
+
+Apple Music exports need to be converted to this CSV structure first; the script does not read Apple's text or XML exports directly. Use the release year, not the date added or last played. A reissue's year may differ from the original release year.
+
+`fake_data.csv` contains entirely fictional playlist examples and is the default input.
+
+Keep private playlist data outside the active project and out of public commits. No play counts or listening timestamps are needed for this question.
