@@ -1,16 +1,10 @@
 # 🎶 Listening History Explorer
 
-A small Python project analyzing the user's favorite songs by genre and release decade.
-
-## ☑️ Project goal
-
-Answer: **Which genres and decades make up your favorite songs?**
-
-Provide a playlist of your favorite songs to explore the genres and release decades represented in it.
+A small Python project that analyzes your favorite songs. Provide a playlist to explore which genres and release decades are most represented.
 
 ## 🔄 Current status
 
-The script prints the number and percentage of songs in each genre and release decade. Genres are sorted by song count; decades are sorted chronologically. Missing genres or years appear as `Unknown` and are included in the percentage totals.
+The Python script prints the number and percentage of songs in each genre and release decade. Genres are sorted by song count and decades chronologically. Missing genres or years appear as `Unknown` and are included in the percentage totals.
 
 ## ▶️ Run
 
@@ -37,18 +31,16 @@ Genre;Year
 Jazz;1974
 ```
 
-- `Genre`: any genre label; leave blank if unknown. Labels are counted as written after trimming surrounding spaces.
-- `Year`: release year as four digits, such as `1974`; leave blank if unknown. For example, `1974` belongs to the `1970s`.
+- `Genre`: any genre label (leave blank if unknown). Labels are counted as written after trimming surrounding spaces.
+- `Year`: release year as four digits, such as `1974` (leave blank if unknown). For example, `1974` belongs to the `1970s`.
 
-Both column headers must be present, but individual values can be blank and will appear as `Unknown`. Other columns, such as `Track`, `Artist`, `Album`, or `Duration_ms`, are optional and ignored by the analysis.
+Both column headers must be present, but individual values can be blank and will appear as `Unknown`. Other columns, such as `Track`, `Artist`, `Album`, or `Duration_ms`, are optional and currently ignored by the analysis.
 
 Each row counts once, so remove duplicate entries if you want each song counted only once. If a value contains a semicolon, wrap it in double quotes. Commas within values do not need quoting.
 
 Apple Music exports need to be converted to this CSV structure first; the script does not read Apple's text or XML exports directly. Use the release year, not the date added or last played. A reissue's year may differ from the original release year.
 
-`fake_data.csv` contains entirely fictional playlist examples and is the default input.
-
-Keep private playlist data outside the active project and out of public commits. No play counts or listening timestamps are needed for this question.
+Keep private playlist data outside the active project and out of public commits.
 
 ## Playlist API
 
