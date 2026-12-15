@@ -49,3 +49,39 @@ Apple Music exports need to be converted to this CSV structure first; the script
 `fake_data.csv` contains entirely fictional playlist examples and is the default input.
 
 Keep private playlist data outside the active project and out of public commits. No play counts or listening timestamps are needed for this question.
+
+## Playlist API
+
+With your virtual environment active, install the API dependencies and start the local server.
+
+```bash
+python -m pip install -r requirements.txt
+fastapi dev api.py
+```
+
+Open [the interactive docs](http://127.0.0.1:8000/docs) to try `POST /analyze`. Upload a CSV as the multipart form field `file`, or run this in another terminal from the project folder.
+
+```bash
+curl -F "file=@fake_data.csv" http://127.0.0.1:8000/analyze
+```
+
+The API returns `200` with the playlist summary. Missing, empty or invalid CSVs return `422` with error details. Unexpected processing failures return `500`.
+
+Example response for five songs
+
+```json
+{
+  "total_songs": 5,
+  "data": {
+    "genres": [
+      {"label": "Jazz", "count": 3, "percentage": 60.0},
+      {"label": "Soul", "count": 2, "percentage": 40.0}
+    ],
+    "decades": [
+      {"label": "1970s", "count": 4, "percentage": 80.0},
+      {"label": "1990s", "count": 1, "percentage": 20.0}
+    ]
+  },
+  "conclusion": "You seem to adore 70s Jazz 🎷🎶"
+}
+```

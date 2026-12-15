@@ -13,14 +13,21 @@ GENRE_EMOJIS = {
 
 def load_tracks(path):
     with open(path, newline="", encoding="utf-8-sig") as file:
-        reader = csv.DictReader(file, delimiter=";")
-        required = {"Genre", "Year"}
-        missing = required - set(reader.fieldnames or [])
-        if missing:
-            raise ValueError(f"Missing CSV columns: {', '.join(sorted(missing))}")
-        rows = list(reader)
+        return read_tracks(file)
 
-    for line_number, row in enumerate(rows, start=2):
+
+def read_tracks(file):
+    reader = csv.DictReader(file, delimiter=";", strict=True)
+    if not reader.fieldnames:
+        raise ValueError("The CSV is empty.")
+    missing = {"Genre", "Year"} - set(reader.fieldnames)
+    if missing:
+        raise ValueError(f"Missing CSV columns: {', '.join(sorted(missing))}")
+
+    rows = []
+    for line_number, row in enumerate(reader, start=2):
+        if None in row or None in row.values():
+            raise ValueError(f"Row {line_number}: wrong number of columns.")
         year = (row["Year"] or "").strip()
         if year:
             if not year.isascii() or not year.isdigit() or len(year) != 4 or int(year) == 0:
@@ -28,6 +35,7 @@ def load_tracks(path):
             row["Year"] = int(year)
         else:
             row["Year"] = None
+        rows.append(row)
     return rows
 
 
@@ -48,11 +56,19 @@ def count_tracks_by_decade(rows):
     return counts
 
 
-def print_counts(title, counts, total):
+def distribution(counts, total):
+    return [
+        {"label": label, "count": count, "percentage": round(count / total * 100, 1)}
+        for label, count in counts
+    ]
+
+
+def print_counts(title, items):
     print(f"\n{title}")
-    for label, count in counts:
+    for item in items:
+        count = item["count"]
         song_word = "song" if count == 1 else "songs"
-        print(f"{label}: {count} {song_word} ({count / total:.1%})")
+        print(f"{item['label']}: {count} {song_word} ({item['percentage']:.1f}%)")
 
 
 def playlist_conclusion(rows):
@@ -79,6 +95,24 @@ def playlist_conclusion(rows):
     return f"Your heart has room for a mix: {', '.join(favorites)} are tied for the top spot! 🎶"
 
 
+def analyze_playlist(rows):
+    if not rows:
+        raise ValueError("No songs to analyze.")
+
+    total = len(rows)
+    genres = count_tracks_by_genre(rows)
+    decades = count_tracks_by_decade(rows)
+    ranked_genres = sorted(genres.items(), key=lambda item: (-item[1], item[0]))
+    return {
+        "total_songs": total,
+        "data": {
+            "genres": distribution(ranked_genres, total),
+            "decades": distribution(sorted(decades.items()), total),
+        },
+        "conclusion": playlist_conclusion(rows),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description="Summarize a playlist by genre and release decade.")
     parser.add_argument(
@@ -93,17 +127,15 @@ def main():
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
         parser.exit(1, f"Could not read playlist: {error}\n")
 
-    print("Playlist insights 🎧🎶")
     print(f"Songs: {len(rows)}")
     if not rows:
         print("No songs to analyze.")
         return
 
-    genres = count_tracks_by_genre(rows)
-    decades = count_tracks_by_decade(rows)
-    print_counts("Genres", sorted(genres.items(), key=lambda item: (-item[1], item[0])), len(rows))
-    print_counts("Release decades", sorted(decades.items()), len(rows))
-    print(f"\n{playlist_conclusion(rows)}")
+    result = analyze_playlist(rows)
+    print_counts("Genres", result["data"]["genres"])
+    print_counts("Release decades", result["data"]["decades"])
+    print(f"\n{result['conclusion']}")
 
 
 if __name__ == "__main__":
