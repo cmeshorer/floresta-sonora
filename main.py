@@ -12,6 +12,7 @@ GENRE_EMOJIS = {
 
 
 def load_tracks(path):
+    # Open the CLI's local file and pass it to the same CSV reader the API uses.
     with open(path, newline="", encoding="utf-8-sig") as file:
         return read_tracks(file)
 
