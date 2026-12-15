@@ -17,15 +17,19 @@ def load_tracks(path):
 
 
 def read_tracks(file):
+    # Both the CLI and the API supply an open text stream here.
     reader = csv.DictReader(file, delimiter=";", strict=True)
     if not reader.fieldnames:
         raise ValueError("The CSV is empty.")
+    # Set subtraction leaves only the required headers absent from the CSV.
     missing = {"Genre", "Year"} - set(reader.fieldnames)
     if missing:
         raise ValueError(f"Missing CSV columns: {', '.join(sorted(missing))}")
 
     rows = []
     for line_number, row in enumerate(reader, start=2):
+        # DictReader puts extra fields under a None key and fills missing fields with None.
+        # A blank cell is different: it arrives as an empty string.
         if None in row or None in row.values():
             raise ValueError(f"Row {line_number}: wrong number of columns.")
         year = (row["Year"] or "").strip()
@@ -43,6 +47,7 @@ def count_tracks_by_genre(rows):
     counts = {}
     for row in rows:
         genre = (row["Genre"] or "").strip() or "Unknown"
+        # Start at zero the first time we encounter a genre.
         counts[genre] = counts.get(genre, 0) + 1
     return counts
 
@@ -51,12 +56,14 @@ def count_tracks_by_decade(rows):
     counts = {}
     for row in rows:
         year = row["Year"]
+        # Floor division drops the last digit, so 1974 becomes 197, then 1970.
         decade = f"{year // 10 * 10}s" if year is not None else "Unknown"
         counts[decade] = counts.get(decade, 0) + 1
     return counts
 
 
 def distribution(counts, total):
+    # Turn ordered (label, count) pairs into records for both the CLI and API.
     return [
         {"label": label, "count": count, "percentage": round(count / total * 100, 1)}
         for label, count in counts
@@ -78,6 +85,7 @@ def playlist_conclusion(rows):
         year = row["Year"]
         if not genre or year is None:
             continue
+        # A tuple key counts genres and decades that actually occur together.
         combination = (year // 10 * 10, genre)
         counts[combination] = counts.get(combination, 0) + 1
 
@@ -102,6 +110,7 @@ def analyze_playlist(rows):
     total = len(rows)
     genres = count_tracks_by_genre(rows)
     decades = count_tracks_by_decade(rows)
+    # Sort by descending count, then alphabetically for ties.
     ranked_genres = sorted(genres.items(), key=lambda item: (-item[1], item[0]))
     return {
         "total_songs": total,
@@ -118,6 +127,7 @@ def main():
     parser.add_argument(
         "--input",
         type=Path,
+        # Resolve the sample relative to this script, wherever the command runs.
         default=Path(__file__).with_name("fake_data.csv"),
         help="Path to a playlist CSV (default: fictional fake_data.csv).",
     )
@@ -138,5 +148,6 @@ def main():
     print(f"\n{result['conclusion']}")
 
 
+# Start the CLI only when run directly. The API imports this module too.
 if __name__ == "__main__":
     main()
