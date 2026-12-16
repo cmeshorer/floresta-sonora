@@ -168,33 +168,90 @@ function drawLoupe(p, plant, pointer) {
   p.circle(0, 0, 432)
   p.drawingContext.shadowBlur = 0
 
-  // Each letter sits on a circle: x = cos(angle) * radius, y = sin(angle) * radius.
-  // No masks, pixel sampling or clipping.
-  const rings = [
-    { text: track.name, radius: 165, color: '#315b48' },
-    { text: track.artist, radius: 127, color: '#a35477' },
-    { text: track.album, radius: 89, color: '#846127' },
-    { text: `${track.genre || 'Unknown'} · ${track.year ?? '?'} · ${track.duration ?? '?'}s`,
-      radius: 51, color: '#72618c' },
-  ]
+  drawLetterPlant(p, track, palette, decade)
+  p.pop()
+}
+
+// Reuse the illustration's coordinates, but build its shapes from metadata.
+function drawLetterPlant(p, track, palette, decade) {
   const context = p.drawingContext
+  const duration = Number.isFinite(track.duration) && track.duration > 0 ? track.duration : 270
+  const heightScale = p.map(p.constrain(duration, 90, 600), 90, 600, 0.45, 1)
+  const genre = (track.genre ?? '').trim().toLowerCase()
+  const leafText = decade == null ? '?·' : `${decade}s·`
   context.save()
   context.globalAlpha = 1
-  context.font = 'bold 17px monospace'
+  context.scale(1, heightScale)
+  context.translate(-300, -265)
+  context.font = 'bold 12px monospace'
   context.textAlign = 'center'
   context.textBaseline = 'middle'
-  for (const ring of rings) {
-    const letters = Array.from(`${ring.text || '?'} · `)
-    const count = Math.floor(2 * Math.PI * ring.radius / 18)
-    context.fillStyle = ring.color
-    for (let i = 0; i < count; i++) {
-      const angle = -Math.PI / 2 + i * 2 * Math.PI / count
-      context.fillText(letters[i % letters.length],
-        Math.cos(angle) * ring.radius, Math.sin(angle) * ring.radius)
+
+  function lettersAlong(points, text, color) {
+    const letters = Array.from(text || '?')
+    context.fillStyle = color
+    points.forEach(([x, y], i) => context.fillText(letters[i % letters.length], x, y))
+  }
+  function oval(x, y, width, height, text, color) {
+    const count = Math.max(10, Math.round(Math.PI * (width + height) / 22))
+    const points = Array.from({ length: count }, (_, i) => {
+      const angle = i * Math.PI * 2 / count
+      return [x + Math.cos(angle) * width / 2, y + Math.sin(angle) * height / 2]
+    })
+    lettersAlong(points, text, color)
+  }
+
+  // Read the duration from top to bottom along the stem.
+  lettersAlong(Array.from({ length: 19 }, (_, i) => [300, 160 + i * 14]),
+    `${track.duration ?? '?'}s·`, '#476b50')
+
+  if (genre === 'jazz') {
+    for (let level = 0; level < 7; level++) {
+      const length = 70 - level * 7
+      for (const side of [-1, 1]) {
+        context.save()
+        context.translate(300, 375 - level * 32)
+        context.rotate(side * -0.4)
+        oval(side * length / 2, 0, length, 18, leafText, palette.leaf)
+        context.restore()
+      }
     }
+  } else if (genre === 'bossa nova') {
+    // Sample the same two Bézier edges used by the illustrated leaves.
+    function curve(a, b, c, d) {
+      return Array.from({ length: 20 }, (_, i) => {
+        const t = i / 19
+        const u = 1 - t
+        return [0, 1].map((axis) => u ** 3 * a[axis] + 3 * u ** 2 * t * b[axis]
+          + 3 * u * t ** 2 * c[axis] + t ** 3 * d[axis])
+      })
+    }
+    for (const offset of [-75, -45, 0, 45, 75]) {
+      const tip = [300 + offset, 190 + Math.abs(offset) * 1.4]
+      lettersAlong(curve([300, 420], [275, 350], [tip[0] - 18, tip[1] + 45], tip)
+        .concat(curve(tip, [tip[0] + 18, tip[1] + 45], [325, 350], [300, 420])),
+      leafText, palette.leaf)
+    }
+    for (let level = 0; level < 4; level++) {
+      const y = 230 - level * 20
+      const w = 24 - level * 4
+      const points = []
+      const vertices = [[300 - w, y], [300 + w, y], [300, y - 28]]
+      for (let edge = 0; edge < 3; edge++) {
+        const a = vertices[edge], b = vertices[(edge + 1) % 3]
+        for (let i = 0; i < 4; i++) points.push([a[0] + (b[0] - a[0]) * i / 4, a[1] + (b[1] - a[1]) * i / 4])
+      }
+      lettersAlong(points, track.name, palette.flower)
+    }
+  } else {
+    oval(255, 310, 90, 35, leafText, palette.leaf)
+    oval(345, 250, 90, 35, leafText, palette.leaf)
+    for (const [x, y] of [[280, 150], [320, 150], [300, 130], [300, 170]]) {
+      oval(x, y, 40, 40, track.name, palette.flower)
+    }
+    oval(300, 150, 24, 24, track.artist, '#c49b50')
   }
   context.restore()
-  p.pop()
 }
 
 function drawDNA(p, track, palette, amount) {
