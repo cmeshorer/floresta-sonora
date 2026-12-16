@@ -120,6 +120,11 @@ The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Elec
 - src/forest/plants.js draws the species and their fading DNA overlay.
 - src/forest/loupe.js draws the magnifying lens and its readable metadata.
 - src/index.css preserves the botanical page styling.
+- src/styles/tokens.css defines CSS variables for colors, spacing, typography, borders and layers. Change `--forest-padding` here to update both page padding and canvas height.
+
+Canvas settings live in `src/forest/constants/`; DOM styles use CSS custom properties. Basic arithmetic values and individual drawing control points remain inline where they describe the geometry. The mobile breakpoint remains literal because CSS variables cannot be used in media-query conditions.
+
+JavaScript constants are grouped into nested objects by purpose: `COLORS.background.page`, `FOREST.layout.jitter`, `PLANT.fern.leaf.length`, `LOUPE.text.title.size`, `MUSIC.duration.max` and `ANIMATION.reveal.speed`. CSS variables remain flat, using descriptive names such as `--space-large` and `--forest-padding`.
 
 React owns the interface; p5 owns the canvas.
 The sketch recomputes layout and screen bounds when the canvas resizes. Each animation frame only selects a hover target, animates its reveal and paints the scene. The upload state remains in UploadScreen so the form stays easy to follow.

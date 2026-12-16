@@ -1,0 +1,45 @@
+/* Shared UI values. Keep canvas palette values in forest/constants/colors.js aligned. */
+:root {
+  --color-paper: #f5f0e5;
+  --color-ink: #314d40;
+  --color-stem: #476b50;
+  --color-focus: #a47730;
+  --color-error: #843e39;
+  --color-border: #dcd5c5;
+  --color-muted: #687264;
+  --color-control-border: #d5dacb;
+  --color-overlay: #f5f0e5e8;
+  --space-tiny: 4px;
+  --space-extra-small: 8px;
+  --space-compact: 10px;
+  --space-small: 12px;
+  --space-medium: 16px;
+  --space-roomy: 20px;
+  --space-large: 24px;
+  --space-extra-large: 28px;
+  --space-huge: 32px;
+  --space-extra-huge: 40px;
+  --forest-padding: 50px;
+  --control-padding-x: 18px;
+  --radius-small: 6px;
+  --font-serif: Georgia, serif;
+  --font-sans: system-ui, sans-serif;
+  --text-small: 0.85rem;
+  --text-body-small: 0.9rem;
+  --text-eyebrow: 0.75rem;
+  --line-height: 1.5;
+  --tracking-eyebrow: 0.15em;
+  --spinner-size: 14px;
+  --spinner-duration: 1s;
+  --opacity-disabled: 0.6;
+  --content-width: 600px;
+  --legend-width: 240px;
+  --list-max-height: 28vh;
+  --title-size: clamp(2rem, 7vw, 3rem);
+  --forest-title-size: clamp(2rem, 4vw, 3.8rem);
+  --border-thin: 1px;
+  --border-medium: 2px;
+  --border-strong: 3px;
+  --layer-title: 2;
+  --layer-controls: 3;
+}

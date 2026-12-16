@@ -1,4 +1,4 @@
-import { PLANT, COLORS, ANIMATION } from './forest/constants'
+import { COLORS, PLANT, ANIMATION } from './forest/constants'
 import { layoutCommunities } from './forest/layout'
 import { updatePlantBounds, findHoveredPlant } from './forest/interaction'
 import { drawPlant, drawDNA } from './forest/plants'
@@ -36,21 +36,21 @@ export function createForestSketch(tracks, container) {
     }
 
     p.draw = () => {
-      p.background(COLORS.paper)
+      p.background(COLORS.background.page)
       const hovered = findHoveredPlant(plants, pointer)
       p.cursor(hovered ? 'pointer' : 'default')
 
       for (const plant of plants) {
         const { track, palette, heightScale, bounds } = plant
-        plant.reveal = p.lerp(plant.reveal, plant === hovered ? 1 : 0, ANIMATION.revealSpeed)
+        plant.reveal = p.lerp(plant.reveal, plant === hovered ? 1 : 0, ANIMATION.reveal.speed)
         p.push()
         p.translate(bounds.x, bounds.y)
         p.scale(bounds.scale, bounds.scale * heightScale)
-        p.translate(-PLANT.rootX, -PLANT.rootY)
-        p.drawingContext.globalAlpha = 1 - plant.reveal * ANIMATION.fadeAmount
+        p.translate(-PLANT.root.x, -PLANT.root.y)
+        p.drawingContext.globalAlpha = 1 - plant.reveal * ANIMATION.reveal.fadeAmount
         drawPlant(p, track.genre, palette)
         p.drawingContext.globalAlpha = 1
-        if (plant.reveal > ANIMATION.revealThreshold) drawDNA(p, track, palette, plant.reveal)
+        if (plant.reveal > ANIMATION.reveal.threshold) drawDNA(p, track, palette, plant.reveal)
         p.pop()
       }
       if (hovered) drawLoupe(p, hovered)

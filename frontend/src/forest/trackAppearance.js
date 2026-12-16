@@ -1,4 +1,4 @@
-import { decadePalettes, neutralPalette, DURATION } from './constants'
+import { COLORS, MUSIC } from './constants'
 
 export const normalizeGenre = (genre) => (genre ?? '').trim().toLowerCase()
 
@@ -9,11 +9,11 @@ export function speciesLabel(genre) {
 
 export function trackAppearance(track) {
   const duration = Number.isFinite(track.duration) && track.duration > 0
-    ? track.duration : DURATION.fallback
-  const clamped = Math.max(DURATION.min, Math.min(DURATION.max, duration))
-  const heightScale = DURATION.minHeight + (clamped - DURATION.min)
-    / (DURATION.max - DURATION.min) * (1 - DURATION.minHeight)
+    ? track.duration : MUSIC.duration.fallback
+  const clamped = Math.max(MUSIC.duration.min, Math.min(MUSIC.duration.max, duration))
+  const heightScale = MUSIC.duration.minHeight + (clamped - MUSIC.duration.min)
+    / (MUSIC.duration.max - MUSIC.duration.min) * (1 - MUSIC.duration.minHeight)
   const decade = Number.isInteger(track.year) && track.year > 0
     ? Math.floor(track.year / 10) * 10 : null
-  return { heightScale, decade, palette: decadePalettes[decade] ?? neutralPalette }
+  return { heightScale, decade, palette: COLORS.palettes.decades[decade] ?? COLORS.palettes.fallback }
 }

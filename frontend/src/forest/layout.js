@@ -1,4 +1,4 @@
-import { communities, clearing, FOREST } from './constants'
+import { MUSIC, FOREST } from './constants'
 import { normalizeGenre, trackAppearance } from './trackAppearance'
 
 export function layoutCommunities(tracks, aspectRatio) {
@@ -14,14 +14,14 @@ export function layoutCommunities(tracks, aspectRatio) {
       slots.push({
         x: count === 1 ? 0.5 : column / (count - 1),
         y: rows === 1 ? 0.5 : Math.max(0, Math.min(1,
-          (row + Math.sin(column * 5 + row * 2) * 0.12) / (rows - 1))),
+          (row + Math.sin(column * FOREST.layout.columnPhase + row * FOREST.layout.rowPhase) * FOREST.layout.jitter) / (rows - 1))),
       })
     }
   }
   const groups = new Map()
   for (const track of tracks) {
     const genre = normalizeGenre(track.genre)
-    const community = communities[genre] ?? clearing
+    const community = MUSIC.communities.positions[genre] ?? MUSIC.communities.fallback
     if (!groups.has(community)) groups.set(community, [])
     groups.get(community).push(track)
   }
@@ -36,7 +36,7 @@ export function layoutCommunities(tracks, aspectRatio) {
         track,
         x: slot.x,
         y: slot.y,
-        scale: FOREST.plantScale,
+        scale: FOREST.plant.scale,
         ...trackAppearance(track),
         reveal: 0,
       })

@@ -1,6 +1,6 @@
 // Artistic relationships, not a strict classification. Coordinates are fractions
 // of the canvas; each point is the center of a genre's patch of ground.
-export const communities = {
+const communities = {
   samba: { x: 0.16, y: 0.34, label: 'Samba' },
   'bossa nova': { x: 0.38, y: 0.34, label: 'Bossa Nova' },
   jazz: { x: 0.38, y: 0.61, label: 'Jazz' },
@@ -13,7 +13,10 @@ export const communities = {
   ambient: { x: 0.37, y: 0.88, label: 'Ambient' },
   experimental: { x: 0.16, y: 0.88, label: 'Experimental' },
 }
-export const clearing = { x: 0.60, y: 0.24, label: 'Other / unknown' }
+const clearing = { x: 0.60, y: 0.24, label: 'Other / unknown' }
 
 
-export const DURATION = { min: 90, max: 600, fallback: 270, minHeight: 0.45 }
+export const MUSIC = {
+  communities: { positions: communities, fallback: clearing },
+  duration: { min: 90, max: 600, fallback: 270, minHeight: 0.45 },
+}
