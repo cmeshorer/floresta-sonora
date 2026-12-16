@@ -48,6 +48,12 @@ The first version will include a manual day/night switch. A later version could 
 - 🎹 A plant plays one note when the pointer enters it. The next note waits until the pointer leaves and returns.
 - 🎼 The release decade sets the pitch range and the song duration shapes the length of the note. Moving between plants creates an improvised melody.
 
+## 🧬 Musical DNA
+
+At rest, each plant looks like a botanical illustration. On hover, its flower opens and its leaves, veins or silhouette gradually reveal letters, numbers and symbols drawn from the song's metadata. The plant keeps its recognizable shape and color while revealing the music that created it. A note accompanies the transformation once audio is enabled. 🌿🎵
+
+When the pointer leaves, the typography dissolves back into organic vegetation. The first experiment can reveal a short title or year along a single leaf. Later explorations could use text along curves, point sampling, shape masks or particles to fill more of the silhouette, with interpolation making the transition gentle.
+
 ## 🛠️ Implementation plan
 
 The frontend will use plain HTML, CSS and JavaScript with p5.js. The planned files are `index.html` for the canvas and controls, `style.css` for the page and typography, and `sketch.js` for drawing and interaction.
