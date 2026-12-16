@@ -92,13 +92,14 @@ Open the URL Vite prints (usually http://localhost:5173) and select ../backend/f
 ## Understand the code
 
 - src/App.jsx stores the analyzed tracks and chooses which screen to render.
-- src/components/UploadScreen.jsx manages loading, errors, FormData and fetch.
+- src/components/UploadScreen.jsx stores the selected file, manages loading and errors, and renders the upload form.
+- src/api/analyzePlaylist.js sends the CSV using FormData and fetch, then validates the response.
 - src/components/Rainforest.jsx displays the tracks and the restart button.
 - src/components/ForestCanvas.jsx creates and cleans up the p5 instance.
 - src/forestSketch.js draws the plants using p5 instance mode.
 - src/index.css preserves the botanical page styling.
 
-React owns the interface; p5 owns the canvas. Uploads time out after 30 seconds, and leaving the upload component aborts its pending request.
+React owns the interface; p5 owns the canvas.
 
 ## Check the app
 
