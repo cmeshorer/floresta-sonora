@@ -11,27 +11,73 @@ const decadePalettes = {
 }
 const neutralPalette = { leaf: '#979b8c', flower: '#b8afa3' }
 
+// Artistic relationships, not a strict classification. Coordinates are fractions
+// of the canvas; each point is the center of a genre's patch of ground.
+const communities = {
+  samba: { x: 0.16, y: 0.34, label: 'Samba' },
+  'bossa nova': { x: 0.38, y: 0.34, label: 'Bossa Nova' },
+  jazz: { x: 0.38, y: 0.61, label: 'Jazz' },
+  blues: { x: 0.16, y: 0.61, label: 'Blues' },
+  soul: { x: 0.60, y: 0.48, label: 'Soul' },
+  funk: { x: 0.81, y: 0.61, label: 'Funk' },
+  disco: { x: 0.81, y: 0.34, label: 'Disco' },
+  'hip-hop': { x: 0.81, y: 0.88, label: 'Hip-Hop' },
+  electronic: { x: 0.59, y: 0.88, label: 'Electronic' },
+  ambient: { x: 0.37, y: 0.88, label: 'Ambient' },
+  experimental: { x: 0.16, y: 0.88, label: 'Experimental' },
+}
+const clearing = { x: 0.60, y: 0.24, label: 'Other / unknown' }
+
+function layoutCommunities(tracks) {
+  const groups = new Map()
+  for (const track of tracks) {
+    const genre = (track.genre ?? '').trim().toLowerCase()
+    const community = communities[genre] ?? clearing
+    if (!groups.has(community)) groups.set(community, [])
+    groups.get(community).push(track)
+  }
+  const plants = []
+  for (const [community, members] of groups) {
+    members.forEach((track, index) => {
+      // A golden-angle spiral spreads roots through a small elliptical patch.
+      // Deterministic placement means a redraw never shuffles the forest.
+      const angle = index * 2.4
+      const radius = members.length === 1 ? 0 : Math.sqrt(index / (members.length - 1))
+      plants.push({
+        track,
+        x: community.x * 600 + Math.cos(angle) * radius * 48,
+        y: community.y * 500 + Math.sin(angle) * radius * 20,
+        scale: Math.min(0.32, 0.65 / Math.sqrt(members.length)),
+      })
+    })
+  }
+  // Paint plants farther down the canvas last, giving overlaps a sense of depth.
+  return { plants: plants.sort((a, b) => a.y - b.y), groups }
+}
+
 export function createForestSketch(tracks) {
+  const { plants, groups } = layoutCommunities(tracks)
   return (p) => {
     p.setup = () => {
       p.createCanvas(600, 500)
-      p.describe('One plant per song: ferns for Jazz, bromeliads for Bossa Nova, and flowering plants for other or missing genres.')
+      p.describe('One plant per song, grouped in labeled musical communities. Related genres grow nearby; unknown genres share a clearing.')
       p.noLoop()
     }
     p.draw = () => {
       p.background('#f5f0e5')
       if (!tracks.length) return
-      const columns = Math.ceil(Math.sqrt(tracks.length))
-      const rows = Math.ceil(tracks.length / columns)
-      const cellWidth = p.width / columns
-      const cellHeight = p.height / rows
-      for (let index = 0; index < tracks.length; index++) {
+      p.noStroke()
+      p.fill('#687264')
+      p.textSize(11)
+      p.textAlign(p.CENTER)
+      for (const community of groups.keys()) {
+        p.text(community.label, community.x * p.width, community.y * p.height + 38)
+      }
+      for (const plant of plants) {
         p.push()
-        p.translate((index % columns + 0.5) * cellWidth,
-          (Math.floor(index / columns) + 0.5) * cellHeight)
-        p.scale(Math.min(cellWidth / 180, cellHeight / 340))
-        p.translate(-300, -275)
-        const track = tracks[index]
+        p.translate(plant.x, plant.y)
+        p.scale(plant.scale)
+        const track = plant.track
         const duration = Number.isFinite(track.duration) && track.duration > 0
           ? track.duration : 270
         // 90–600 seconds maps to 45–100% height. Clamp long tracks to fit.
@@ -40,8 +86,7 @@ export function createForestSketch(tracks) {
           ? Math.floor(track.year / 10) * 10 : null
         const palette = decadePalettes[decade] ?? neutralPalette
 
-        // Scale around the root, so shorter plants stay grounded in their cell.
-        p.translate(300, 420)
+        // Put the root at the community position before scaling the height.
         p.scale(1, heightScale)
         p.translate(-300, -420)
         drawPlant(p, track.genre, palette)

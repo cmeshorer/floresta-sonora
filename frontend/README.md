@@ -4,7 +4,7 @@
 
 The forest unfolds across the pages of a botanical field journal. A long song rises above its neighbors. Two tracks from the same album grow side by side. As the pointer brushes past a flower, its petals open, the song title appears and a note rings out. 🌺
 
-**🌱 Status** — The React frontend uploads CSVs to the playlist API and draws one plant per track using p5.js: a fern for Jazz, a bromeliad for Bossa Nova, and a flowering plant for other or missing genres. Plants currently sit in a grid. The sections below describe the broader artistic vision; setup instructions follow.
+**🌱 Status** — The React frontend uploads CSVs to the playlist API and draws one plant per track using p5.js: a fern for Jazz, a bromeliad for Bossa Nova, and a flowering plant for other or missing genres. Plants grow in labeled genre communities, with duration-based heights and decade palettes. The sections below describe the broader artistic vision; setup instructions follow.
 
 ## 🎨 Art direction
 
@@ -31,9 +31,9 @@ Songs without a release year take on neutral colors. Missing or unfamiliar genre
 
 ## 🗺️ Musical communities
 
-The forest groups related genres into neighboring clusters. Jazz might grow between Soul and Bossa Nova, with Funk nearby. The API supplies genre labels. The sketch uses a hand-drawn layout to express the musical relationships between them.
+The forest groups related genres into neighboring clusters. Samba grows near Bossa Nova, Jazz near Bossa Nova and Soul, and Funk near Soul and Hip-Hop. Ambient grows beside Electronic and Experimental. These manually chosen relationships express an artistic interpretation, not a strict classification.
 
-Album groups grow around the center of each genre cluster. When the playlist loads, the sketch varies each plant's position slightly at random. The roots stay put while the leaves sway. 🌬️
+Each genre has a fixed center. A small spiral spreads its plants around that center; positions are calculated once for each playlist and stay stable on redraw. Larger groups use smaller plants to reduce crowding. Missing or unfamiliar genres share an “Other / unknown” clearing. Album clusters and swaying leaves remain future ideas. 🌬️
 
 ## ☀️ From daylight to fireflies 🌙
 
