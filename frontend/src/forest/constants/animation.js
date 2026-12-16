@@ -1,5 +1,6 @@
 export const ANIMATION = {
   frameRate: 30,
+  daylight: { cycleMs: 120000, startHour: 12, uiIntervalMs: 100 },
   growth: { duration: 2400, stagger: 1400 },
   wind: {
     amplitude: 0.09, speed: 0.8, detail: 0.02, phaseSpread: 8,

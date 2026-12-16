@@ -39,11 +39,11 @@ Staggered planting positions cover the whole canvas, including its edges. Edge p
 
 ## ☀️ From daylight to fireflies 🌙
 
-- 🌤️ **Day** — Warm light filters through the canopy. Flowers stand out against soft greens.
-- 🌅 **Dusk** — As the visitor explores, the colors deepen and the first fireflies appear.
-- 🌌 **Night** — Indigo shadows surround glowing flowers. Notes become softer and linger longer.
+**Implemented:** a full 24-hour cycle lasts two real minutes and starts at noon. After 30 seconds it reaches dusk, after 60 seconds midnight, after 90 seconds dawn, and after 120 seconds noon again.
 
-The first version will include a manual day/night switch. A later version could set the opening light from local time and let dusk settle in as visitors explore.
+The canvas background, foliage and flowers gradually shift between warm daylight, rose-colored twilight and indigo night. Floating text and controls change colors to stay readable. The cycle runs without an on-screen clock. Decade palettes remain the underlying plant colors; the lens keeps its paper background for reading.
+
+Cycle timing lives in `ANIMATION.daylight`; the four lighting palettes live in `COLORS.daylight`. Fireflies, manual controls and sound changes remain future ideas.
 
 ## 🦋 Interaction and sound
 

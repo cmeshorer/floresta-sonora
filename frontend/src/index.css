@@ -3,7 +3,7 @@
 body {
   margin: 0;
   padding: var(--space-extra-huge) var(--space-roomy);
-  background: var(--color-paper);
+  background: var(--forest-background, var(--color-paper));
   color: var(--color-ink);
   font-family: var(--font-serif);
 }
@@ -71,6 +71,7 @@ canvas {
 body:has(.forest-page) { padding: var(--forest-padding); }
 .forest-page { max-width: none; }
 .forest-scene {
+  color: var(--color-ink);
   position: relative;
   isolation: isolate;
   margin: 0;

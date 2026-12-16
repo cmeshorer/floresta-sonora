@@ -12,6 +12,12 @@ const decadePalettes = {
 const neutralPalette = { leaf: '#979b8c', flower: '#b8afa3' }
 
 export const COLORS = {
+  daylight: {
+    night: { sky: '#111b32', ink: '#e3e5ee', tint: '#899bd6', strength: 0.55 },
+    dawn: { sky: '#e6c6bf', ink: '#493b50', tint: '#cda2b6', strength: 0.24 },
+    day: { sky: '#f5f0e5', ink: '#314d40', tint: '#ffffff', strength: 0 },
+    dusk: { sky: '#b98385', ink: '#30283f', tint: '#b68cae', strength: 0.32 },
+  },
   background: { page: '#f5f0e5', lens: '#fcf8ed' },
   text: { primary: '#314d40' },
   plant: { stem: '#476b50', flowerCenter: '#c49b50' },
