@@ -142,19 +142,21 @@ export function createForestSketch(tracks, container) {
         p.pop()
       }
       if (hovered) {
-        drawLoupe(p, hovered, pointer)
+        drawLoupe(p, hovered)
       }
     }
   }
 }
 
-function drawLoupe(p, plant, pointer) {
+function drawLoupe(p, plant) {
   const track = plant.track
   const decade = Number.isInteger(track.year) ? Math.floor(track.year / 10) * 10 : null
   const palette = decadePalettes[decade] ?? neutralPalette
   const radius = Math.max(1, Math.min(220, (p.width - 20) / 2, (p.height - 20) / 2))
-  const x = p.constrain(pointer.x + radius * 0.6, radius + 10, p.width - radius - 10)
-  const y = p.constrain(pointer.y - radius * 0.25, radius + 10, p.height - radius - 10)
+  // Anchor to the plant's crown, so moving within it doesn't move the lens.
+  const crownY = plant.bounds.y - plant.bounds.height
+  const x = p.constrain(plant.bounds.x, radius + 10, p.width - radius - 10)
+  const y = p.constrain(crownY - radius - 12, radius + 10, p.height - radius - 10)
 
   p.push()
   p.translate(x, y)
@@ -172,85 +174,77 @@ function drawLoupe(p, plant, pointer) {
   p.pop()
 }
 
-// Reuse the illustration's coordinates, but build its shapes from metadata.
+// Keep the species silhouette, but show complete values rather than repeated letters.
 function drawLetterPlant(p, track, palette, decade) {
   const context = p.drawingContext
-  const duration = Number.isFinite(track.duration) && track.duration > 0 ? track.duration : 270
-  const heightScale = p.map(p.constrain(duration, 90, 600), 90, 600, 0.45, 1)
   const genre = (track.genre ?? '').trim().toLowerCase()
-  const leafText = decade == null ? '?·' : `${decade}s·`
+  const leafText = decade == null ? 'Unknown' : `${decade}s`
+
+  p.push()
+  p.scale(1.35, 0.88)
+  p.translate(-300, -245)
+  context.globalAlpha = 0.25
+  drawPlant(p, track.genre, palette)
+  p.pop()
+
   context.save()
   context.globalAlpha = 1
-  context.scale(1, heightScale)
-  context.translate(-300, -265)
-  context.font = 'bold 12px monospace'
   context.textAlign = 'center'
   context.textBaseline = 'middle'
 
-  function lettersAlong(points, text, color) {
-    const letters = Array.from(text || '?')
-    context.fillStyle = color
-    points.forEach(([x, y], i) => context.fillText(letters[i % letters.length], x, y))
+  // Wrap the title in full; decrease the font only when a long title needs it.
+  function titleLines(size) {
+    context.font = `bold ${size}px Georgia`
+    const lines = ['']
+    for (const word of String(track.name || 'Untitled').split(/\s+/)) {
+      for (const character of Array.from((lines.at(-1) ? ' ' : '') + word)) {
+        const last = lines.length - 1
+        if (context.measureText(lines[last] + character).width > 290) lines.push(character)
+        else lines[last] += character
+      }
+    }
+    return lines
   }
-  function oval(x, y, width, height, text, color) {
-    const count = Math.max(10, Math.round(Math.PI * (width + height) / 22))
-    const points = Array.from({ length: count }, (_, i) => {
-      const angle = i * Math.PI * 2 / count
-      return [x + Math.cos(angle) * width / 2, y + Math.sin(angle) * height / 2]
-    })
-    lettersAlong(points, text, color)
+  let fontSize = 23
+  let lines = titleLines(fontSize)
+  while (lines.length > 3 && fontSize > 10) lines = titleLines(--fontSize)
+  context.fillStyle = '#314d40'
+  lines.forEach((line, i) => context.fillText(line.trim(), 0, -180 + i * (fontSize + 2)))
+
+  function leafLabel(x, y, width = 64) {
+    context.font = 'bold 15px monospace'
+    context.fillStyle = palette.leaf
+    context.fillText(leafText, (x - 300) * 1.35, (y - 245) * 0.88, width)
   }
-
-  // Read the duration from top to bottom along the stem.
-  lettersAlong(Array.from({ length: 19 }, (_, i) => [300, 160 + i * 14]),
-    `${track.duration ?? '?'}s·`, '#476b50')
-
   if (genre === 'jazz') {
     for (let level = 0; level < 7; level++) {
       const length = 70 - level * 7
       for (const side of [-1, 1]) {
-        context.save()
-        context.translate(300, 375 - level * 32)
-        context.rotate(side * -0.4)
-        oval(side * length / 2, 0, length, 18, leafText, palette.leaf)
-        context.restore()
+        leafLabel(300 + side * length * 0.58, 375 - level * 32 - 10,
+          Math.max(28, length * 0.95))
       }
     }
   } else if (genre === 'bossa nova') {
-    // Sample the same two Bézier edges used by the illustrated leaves.
-    function curve(a, b, c, d) {
-      return Array.from({ length: 20 }, (_, i) => {
-        const t = i / 19
-        const u = 1 - t
-        return [0, 1].map((axis) => u ** 3 * a[axis] + 3 * u ** 2 * t * b[axis]
-          + 3 * u * t ** 2 * c[axis] + t ** 3 * d[axis])
-      })
-    }
     for (const offset of [-75, -45, 0, 45, 75]) {
-      const tip = [300 + offset, 190 + Math.abs(offset) * 1.4]
-      lettersAlong(curve([300, 420], [275, 350], [tip[0] - 18, tip[1] + 45], tip)
-        .concat(curve(tip, [tip[0] + 18, tip[1] + 45], [325, 350], [300, 420])),
-      leafText, palette.leaf)
-    }
-    for (let level = 0; level < 4; level++) {
-      const y = 230 - level * 20
-      const w = 24 - level * 4
-      const points = []
-      const vertices = [[300 - w, y], [300 + w, y], [300, y - 28]]
-      for (let edge = 0; edge < 3; edge++) {
-        const a = vertices[edge], b = vertices[(edge + 1) % 3]
-        for (let i = 0; i < 4; i++) points.push([a[0] + (b[0] - a[0]) * i / 4, a[1] + (b[1] - a[1]) * i / 4])
-      }
-      lettersAlong(points, track.name, palette.flower)
+      leafLabel(300 + offset * 0.8, 205 + Math.abs(offset) * 1.4, 48)
     }
   } else {
-    oval(255, 310, 90, 35, leafText, palette.leaf)
-    oval(345, 250, 90, 35, leafText, palette.leaf)
-    for (const [x, y] of [[280, 150], [320, 150], [300, 130], [300, 170]]) {
-      oval(x, y, 40, 40, track.name, palette.flower)
-    }
-    oval(300, 150, 24, 24, track.artist, '#c49b50')
+    leafLabel(255, 310)
+    leafLabel(345, 250)
   }
+
+  // A single complete phrase reads bottom-to-top along the stem.
+  context.save()
+  context.translate(0, 90)
+  context.rotate(-Math.PI / 2)
+  context.font = 'bold 17px monospace'
+  const durationText = track.duration == null ? 'Duration unknown' : `${track.duration} seconds`
+  const width = Math.min(166, context.measureText(durationText).width + 12)
+  context.fillStyle = '#fcf8ed'
+  context.fillRect(-width / 2, -11, width, 22)
+  context.fillStyle = '#476b50'
+  context.fillText(durationText, 0, 0, 154)
+  context.restore()
   context.restore()
 }
 

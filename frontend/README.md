@@ -54,7 +54,7 @@ The first version will include a manual day/night switch. A later version could 
 
 ## 🧬 Musical DNA
 
-**Current prototype:** hover over a plant to reveal a circular lens. Metadata characters trace the same species geometry as the illustration: duration runs vertically along the stem, release-decade labels form leaves in the matching leaf color, and song-title letters trace flowers in the matching flower color. The lens uses the same duration-based height scale. Ferns retain paired leaflets, bromeliads retain pointed leaves and bracts, and default plants retain oval leaves and round petals. Characters are placed directly along curves without masks or pixel sampling. The lens stays within the canvas and scales down on smaller screens. Flower-opening animation and sound remain future experiments.
+**Current prototype:** hover over a plant to reveal a circular lens with a pale version of its species silhouette. The complete song title appears above it, each leaf carries one release-decade label in its leaf color, and a single duration phrase reads vertically along the stem. This replaces repeated characters with readable values. The lens stays within the canvas and scales down on smaller screens. Flower-opening animation and sound remain future experiments.
 
 At rest, each plant looks like a botanical illustration. On hover, its flower opens and its leaves, veins or silhouette gradually reveal letters, numbers and symbols drawn from the song's metadata. The plant keeps its recognizable shape and color while revealing the music that created it. A note accompanies the transformation once audio is enabled. 🌿🎵
 
