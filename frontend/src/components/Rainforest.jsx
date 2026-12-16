@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import ForestCanvas from './ForestCanvas'
+import { normalizeGenre, speciesLabel } from '../forest/trackAppearance'
 
 export default function Rainforest({ tracks, onRestart }) {
   const heading = useRef(null)
   const genres = [...new Set(tracks.map((track) =>
-    track.genre?.trim().toLowerCase() || 'unknown'))].sort()
+    normalizeGenre(track.genre) || 'unknown'))].sort()
   useEffect(() => { heading.current.focus() }, [])
   return <section className="forest-scene" aria-labelledby="forest-title">
     <header className="forest-heading">
@@ -22,7 +23,7 @@ export default function Rainforest({ tracks, onRestart }) {
       <summary>Genre legend</summary>
       <ul>{genres.map((genre) => <li key={genre}>
         <span className="genre-name">{genre}</span>
-        <span>{genre === 'jazz' ? 'Fern' : genre === 'bossa nova' ? 'Bromeliad' : 'Flowering plant'}</span>
+        <span>{speciesLabel(genre)}</span>
       </li>)}</ul>
       <p>Leaf and flower colors represent release decades.</p>
     </details>

@@ -1,359 +1,59 @@
-// Each decade has leaf and flower colors; unknown years use a neutral palette.
-const decadePalettes = {
-  1950: { leaf: '#8b986a', flower: '#bf9a58' },
-  1960: { leaf: '#7d9d79', flower: '#cfaaa0' },
-  1970: { leaf: '#a09a59', flower: '#c88d50' },
-  1980: { leaf: '#63958c', flower: '#b57896' },
-  1990: { leaf: '#778b9c', flower: '#a598bc' },
-  2000: { leaf: '#669b9a', flower: '#d1b879' },
-  2010: { leaf: '#577c69', flower: '#bd8291' },
-  2020: { leaf: '#96a780', flower: '#d1a183' },
-}
-const neutralPalette = { leaf: '#979b8c', flower: '#b8afa3' }
-
-// Artistic relationships, not a strict classification. Coordinates are fractions
-// of the canvas; each point is the center of a genre's patch of ground.
-const communities = {
-  samba: { x: 0.16, y: 0.34, label: 'Samba' },
-  'bossa nova': { x: 0.38, y: 0.34, label: 'Bossa Nova' },
-  jazz: { x: 0.38, y: 0.61, label: 'Jazz' },
-  blues: { x: 0.16, y: 0.61, label: 'Blues' },
-  soul: { x: 0.60, y: 0.48, label: 'Soul' },
-  funk: { x: 0.81, y: 0.61, label: 'Funk' },
-  disco: { x: 0.81, y: 0.34, label: 'Disco' },
-  'hip-hop': { x: 0.81, y: 0.88, label: 'Hip-Hop' },
-  electronic: { x: 0.59, y: 0.88, label: 'Electronic' },
-  ambient: { x: 0.37, y: 0.88, label: 'Ambient' },
-  experimental: { x: 0.16, y: 0.88, label: 'Experimental' },
-}
-const clearing = { x: 0.60, y: 0.24, label: 'Other / unknown' }
-
-function layoutCommunities(tracks, aspectRatio) {
-  if (!tracks.length) return []
-  // Fill the whole scene with staggered slots, then let each genre choose the
-  // nearest available slot. This keeps neighborhoods without leaving large gaps.
-  const columns = Math.ceil(Math.sqrt(tracks.length * aspectRatio))
-  const rows = Math.ceil(tracks.length / columns)
-  const slots = []
-  for (let row = 0; row < rows; row++) {
-    const count = Math.min(columns, tracks.length - row * columns)
-    for (let column = 0; column < count; column++) {
-      slots.push({
-        x: count === 1 ? 0.5 : column / (count - 1),
-        y: rows === 1 ? 0.5 : Math.max(0, Math.min(1,
-          (row + Math.sin(column * 5 + row * 2) * 0.12) / (rows - 1))),
-      })
-    }
-  }
-  const groups = new Map()
-  for (const track of tracks) {
-    const genre = (track.genre ?? '').trim().toLowerCase()
-    const community = communities[genre] ?? clearing
-    if (!groups.has(community)) groups.set(community, [])
-    groups.get(community).push(track)
-  }
-  const plants = []
-  for (const [community, members] of groups) {
-    members.forEach((track) => {
-      slots.sort((a, b) =>
-        Math.hypot(a.x - community.x, a.y - community.y)
-        - Math.hypot(b.x - community.x, b.y - community.y))
-      const slot = slots.shift()
-      plants.push({
-        track,
-        x: slot.x,
-        y: slot.y,
-        scale: 0.23,
-        reveal: 0,
-      })
-    })
-  }
-  // Paint plants farther down the canvas last, giving overlaps a sense of depth.
-  return plants.sort((a, b) => a.y - b.y)
-}
+import { PLANT, COLORS, ANIMATION } from './forest/constants'
+import { layoutCommunities } from './forest/layout'
+import { updatePlantBounds, findHoveredPlant } from './forest/interaction'
+import { drawPlant, drawDNA } from './forest/plants'
+import { drawLoupe } from './forest/loupe'
 
 export function createForestSketch(tracks, container) {
   let plants = []
   let pointer = null
+
   return (p) => {
+    function layout() {
+      plants = layoutCommunities(tracks, p.width / p.height)
+      updatePlantBounds(plants, p.width, p.height)
+    }
+
     p.setup = () => {
       const canvas = p.createCanvas(container.clientWidth, container.clientHeight)
       canvas.elt.addEventListener('pointermove', (event) => {
         const bounds = canvas.elt.getBoundingClientRect()
-        pointer = { x: (event.clientX - bounds.left) * p.width / bounds.width,
-          y: (event.clientY - bounds.top) * p.height / bounds.height }
+        pointer = {
+          x: (event.clientX - bounds.left) * p.width / bounds.width,
+          y: (event.clientY - bounds.top) * p.height / bounds.height,
+        }
       })
       canvas.elt.addEventListener('pointerleave', () => { pointer = null })
-      plants = layoutCommunities(tracks, p.width / p.height)
+      layout()
       p.describe('One plant per song, spread across the forest with loosely related musical neighbors. A genre legend is available below the forest.')
-      p.frameRate(30)
+      p.frameRate(ANIMATION.frameRate)
     }
+
     p.windowResized = () => {
-      plants = layoutCommunities(tracks, container.clientWidth / container.clientHeight)
-      p.resizeCanvas(container.clientWidth, container.clientHeight)
+      pointer = null
+      p.resizeCanvas(container.clientWidth, container.clientHeight, true)
+      layout()
     }
+
     p.draw = () => {
-      p.background('#f5f0e5')
-      if (!tracks.length) return
-      const sceneScale = Math.min(p.width / 600, p.height / 500)
-      let hovered = null
-      let nearest = Infinity
-      // Calculate screen bounds first so overlapping plants select one target.
-      for (const plant of plants) {
-        const duration = Number.isFinite(plant.track.duration) && plant.track.duration > 0
-          ? plant.track.duration : 270
-        const heightScale = p.map(p.constrain(duration, 90, 600), 90, 600, 0.45, 1)
-        const scale = plant.scale * sceneScale
-        const height = 310 * scale * heightScale
-        const halfWidth = 94 * scale
-        const x = halfWidth + 4 + plant.x * (p.width - 2 * halfWidth - 8)
-        const y = height + 4 + plant.y * (p.height - height - 8)
-        plant.bounds = { x, y, height, halfWidth }
-        if (pointer && Math.abs(pointer.x - x) <= Math.max(halfWidth, 10)
-          && pointer.y >= y - height && pointer.y <= y) {
-          const distance = Math.hypot((pointer.x - x) / Math.max(halfWidth, 1),
-            (pointer.y - (y - height / 2)) / Math.max(height, 1))
-          if (distance < nearest) { nearest = distance; hovered = plant }
-        }
-      }
+      p.background(COLORS.paper)
+      const hovered = findHoveredPlant(plants, pointer)
       p.cursor(hovered ? 'pointer' : 'default')
+
       for (const plant of plants) {
-        const track = plant.track
-        const duration = Number.isFinite(track.duration) && track.duration > 0
-          ? track.duration : 270
-        // 90–600 seconds maps to 45–100% height. Clamp long tracks to fit.
-        const heightScale = p.map(p.constrain(duration, 90, 600), 90, 600, 0.45, 1)
-        const decade = Number.isInteger(track.year) && track.year > 0
-          ? Math.floor(track.year / 10) * 10 : null
-        const palette = decadePalettes[decade] ?? neutralPalette
-
-        plant.reveal = p.lerp(plant.reveal, plant === hovered ? 1 : 0, 0.18)
+        const { track, palette, heightScale, bounds } = plant
+        plant.reveal = p.lerp(plant.reveal, plant === hovered ? 1 : 0, ANIMATION.revealSpeed)
         p.push()
-        p.translate(plant.bounds.x, plant.bounds.y)
-        p.scale(plant.scale * sceneScale)
-
-        // Put the root at the community position before scaling the height.
-        p.scale(1, heightScale)
-        p.translate(-300, -420)
-        p.drawingContext.globalAlpha = 1 - plant.reveal * 0.65
+        p.translate(bounds.x, bounds.y)
+        p.scale(bounds.scale, bounds.scale * heightScale)
+        p.translate(-PLANT.rootX, -PLANT.rootY)
+        p.drawingContext.globalAlpha = 1 - plant.reveal * ANIMATION.fadeAmount
         drawPlant(p, track.genre, palette)
         p.drawingContext.globalAlpha = 1
-        if (plant.reveal > 0.01) drawDNA(p, track, palette, plant.reveal)
+        if (plant.reveal > ANIMATION.revealThreshold) drawDNA(p, track, palette, plant.reveal)
         p.pop()
       }
-      if (hovered) {
-        drawLoupe(p, hovered)
-      }
+      if (hovered) drawLoupe(p, hovered)
     }
   }
-}
-
-function drawLoupe(p, plant) {
-  const track = plant.track
-  const decade = Number.isInteger(track.year) ? Math.floor(track.year / 10) * 10 : null
-  const palette = decadePalettes[decade] ?? neutralPalette
-  const radius = Math.max(1, Math.min(220, (p.width - 20) / 2, (p.height - 20) / 2))
-  // Anchor to the plant's crown, so moving within it doesn't move the lens.
-  const crownY = plant.bounds.y - plant.bounds.height
-  const x = p.constrain(plant.bounds.x, radius + 10, p.width - radius - 10)
-  const y = p.constrain(crownY - radius - 12, radius + 10, p.height - radius - 10)
-
-  p.push()
-  p.translate(x, y)
-  // Ease the lens open using the same progress as the plant's DNA reveal.
-  p.scale((radius / 220) * (0.8 + plant.reveal * 0.2))
-  p.drawingContext.shadowColor = '#243e3740'
-  p.drawingContext.shadowBlur = 35
-  p.fill('#fcf8ed')
-  p.stroke(palette.leaf)
-  p.strokeWeight(3)
-  p.circle(0, 0, 432)
-  p.drawingContext.shadowBlur = 0
-
-  drawLetterPlant(p, track, palette, decade)
-  p.pop()
-}
-
-// Keep the species silhouette, but show complete values rather than repeated letters.
-function drawLetterPlant(p, track, palette, decade) {
-  const context = p.drawingContext
-  const genre = (track.genre ?? '').trim().toLowerCase()
-  const leafText = decade == null ? 'Unknown' : `${decade}s`
-
-  p.push()
-  p.scale(1.35, 0.88)
-  p.translate(-300, -245)
-  context.globalAlpha = 0.25
-  drawPlant(p, track.genre, palette)
-  p.pop()
-
-  context.save()
-  context.globalAlpha = 1
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-
-  // Wrap the title in full; decrease the font only when a long title needs it.
-  function titleLines(size) {
-    context.font = `bold ${size}px Georgia`
-    const lines = ['']
-    for (const word of String(track.name || 'Untitled').split(/\s+/)) {
-      for (const character of Array.from((lines.at(-1) ? ' ' : '') + word)) {
-        const last = lines.length - 1
-        if (context.measureText(lines[last] + character).width > 290) lines.push(character)
-        else lines[last] += character
-      }
-    }
-    return lines
-  }
-  let fontSize = 23
-  let lines = titleLines(fontSize)
-  while (lines.length > 3 && fontSize > 10) lines = titleLines(--fontSize)
-  context.fillStyle = '#314d40'
-  lines.forEach((line, i) => context.fillText(line.trim(), 0, -180 + i * (fontSize + 2)))
-
-  function leafLabel(x, y, width = 64) {
-    context.font = 'bold 15px monospace'
-    context.fillStyle = palette.leaf
-    context.fillText(leafText, (x - 300) * 1.35, (y - 245) * 0.88, width)
-  }
-  if (genre === 'jazz') {
-    for (let level = 0; level < 7; level++) {
-      const length = 70 - level * 7
-      for (const side of [-1, 1]) {
-        leafLabel(300 + side * length * 0.58, 375 - level * 32 - 10,
-          Math.max(28, length * 0.95))
-      }
-    }
-  } else if (genre === 'bossa nova') {
-    for (const offset of [-75, -45, 0, 45, 75]) {
-      leafLabel(300 + offset * 0.8, 205 + Math.abs(offset) * 1.4, 48)
-    }
-  } else {
-    leafLabel(255, 310)
-    leafLabel(345, 250)
-  }
-
-  // A single complete phrase reads bottom-to-top along the stem.
-  context.save()
-  context.translate(0, 90)
-  context.rotate(-Math.PI / 2)
-  context.font = 'bold 17px monospace'
-  const durationText = track.duration == null ? 'Duration unknown' : `${track.duration} seconds`
-  const width = Math.min(166, context.measureText(durationText).width + 12)
-  context.fillStyle = '#fcf8ed'
-  context.fillRect(-width / 2, -11, width, 22)
-  context.fillStyle = '#476b50'
-  context.fillText(durationText, 0, 0, 154)
-  context.restore()
-  context.restore()
-}
-
-function drawDNA(p, track, palette, amount) {
-  const letters = Array.from(`${track.name} · ${track.artist} · ${track.year ?? '?'} · `)
-  const color = p.color(palette.leaf)
-  color.setAlpha(amount * 255)
-  p.fill(color)
-  p.noStroke()
-  p.textFont('monospace')
-  p.textSize(15)
-  p.textAlign(p.CENTER, p.CENTER)
-  // Metadata traces the stem and leaf veins; the original silhouette stays visible.
-  for (let i = 0; i < 17; i++) {
-    p.text(letters[i % letters.length], 300, 410 - i * 15)
-  }
-  const genre = (track.genre ?? '').trim().toLowerCase()
-  const levels = genre === 'jazz' ? 7 : 2
-  for (let level = 0; level < levels; level++) {
-    const y = levels === 7 ? 375 - level * 32 : 310 - level * 60
-    const side = levels === 7 || level === 0 ? -1 : 1
-    for (const direction of levels === 7 ? [-1, 1] : [side]) {
-      for (let i = 1; i < 5; i++) {
-        p.text(letters[(level * 4 + i) % letters.length], 300 + direction * i * 15, y - i * 3)
-      }
-    }
-  }
-}
-
-function drawPlant(p, genre, palette) {
-  // Normalize labels so capitalization and extra spaces do not change species.
-  const normalizedGenre = (genre ?? '').trim().toLowerCase()
-  if (normalizedGenre === 'jazz') {
-    drawFern(p, palette)
-  } else if (normalizedGenre === 'bossa nova') {
-    drawBromeliad(p, palette)
-  } else {
-    drawFloweringPlant(p, palette)
-  }
-}
-
-function drawFern(p, palette) {
-  p.stroke('#476b50')
-  p.strokeWeight(3)
-  p.line(300, 420, 300, 150)
-  p.fill(palette.leaf)
-  p.strokeWeight(1)
-
-  // Paired leaflets grow smaller toward the top of the frond.
-  for (let level = 0; level < 7; level++) {
-    const y = 375 - level * 32
-    const leafLength = 70 - level * 7
-    for (const side of [-1, 1]) {
-      p.push()
-      p.translate(300, y)
-      p.rotate(side * -0.4)
-      p.ellipse(side * leafLength / 2, 0, leafLength, 18)
-      p.line(0, 0, side * leafLength, 0)
-      p.pop()
-    }
-  }
-}
-
-function drawBromeliad(p, palette) {
-  p.stroke('#476b50')
-  p.strokeWeight(1)
-  p.fill(palette.leaf)
-
-  // Each pointed leaf starts at the same base and fans toward a different tip.
-  for (const offset of [-75, -45, 0, 45, 75]) {
-    const tipX = 300 + offset
-    const tipY = 190 + Math.abs(offset) * 1.4
-    p.beginShape()
-    p.vertex(300, 420)
-    p.bezierVertex(275, 350, tipX - 18, tipY + 45, tipX, tipY)
-    p.bezierVertex(tipX + 18, tipY + 45, 325, 350, 300, 420)
-    p.endShape(p.CLOSE)
-    p.line(300, 420, tipX, tipY)
-  }
-
-  p.stroke(palette.flower)
-  p.strokeWeight(3)
-  p.line(300, 390, 300, 165)
-  p.noStroke()
-  p.fill(palette.flower)
-  for (let level = 0; level < 4; level++) {
-    const y = 230 - level * 20
-    const halfWidth = 24 - level * 4
-    p.triangle(300 - halfWidth, y, 300 + halfWidth, y, 300, y - 28)
-  }
-}
-
-function drawFloweringPlant(p, palette) {
-  // Instance mode: drawing functions live on p, not the global scope.
-  p.stroke('#476b50')
-  p.strokeWeight(3)
-  p.line(300, 420, 300, 160)
-  p.fill(palette.leaf)
-  p.ellipse(255, 310, 90, 35)
-  p.ellipse(345, 250, 90, 35)
-  p.strokeWeight(1)
-  p.line(215, 310, 295, 310)
-  p.line(305, 250, 385, 250)
-  p.noStroke()
-  p.fill(palette.flower)
-  p.circle(280, 150, 40)
-  p.circle(320, 150, 40)
-  p.circle(300, 130, 40)
-  p.circle(300, 170, 40)
-  p.fill('#c49b50')
-  p.circle(300, 150, 24)
 }

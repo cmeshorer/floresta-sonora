@@ -108,10 +108,21 @@ The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Elec
 - src/api/analyzePlaylist.js sends the CSV using FormData and fetch, then validates the response.
 - src/components/Rainforest.jsx displays the tracks and the restart button.
 - src/components/ForestCanvas.jsx creates and cleans up the p5 instance.
-- src/forestSketch.js draws the plants using p5 instance mode.
+- src/forestSketch.js coordinates p5 setup, resizing, drawing and pointer events.
+- src/forest/constants/colors.js holds the page, plant and decade palettes.
+- src/forest/constants/sizes.js holds canvas, plant, lens and text dimensions.
+- src/forest/constants/animation.js holds frame rate, reveal speed and opacity settings.
+- src/forest/constants/music.js holds genre positions and duration mapping limits.
+- src/forest/constants/index.js exports these values from one import location.
+- src/forest/trackAppearance.js converts metadata into visual properties and shares genre helpers with the legend.
+- src/forest/layout.js assigns plants to positions, calculating their visual properties once per layout.
+- src/forest/interaction.js calculates screen bounds and selects the hovered plant.
+- src/forest/plants.js draws the species and their fading DNA overlay.
+- src/forest/loupe.js draws the magnifying lens and its readable metadata.
 - src/index.css preserves the botanical page styling.
 
 React owns the interface; p5 owns the canvas.
+The sketch recomputes layout and screen bounds when the canvas resizes. Each animation frame only selects a hover target, animates its reveal and paints the scene. The upload state remains in UploadScreen so the form stays easy to follow.
 
 ## Check the app
 
