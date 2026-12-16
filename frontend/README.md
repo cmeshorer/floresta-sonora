@@ -8,7 +8,11 @@ The forest unfolds across the pages of a botanical field journal. A long song ri
 
 ## Open the first sketch
 
-Open `index.html` in your browser. This initial sketch needs an internet connection to load p5.js 1.11.13 from a CDN, but does not need the backend running.
+From the repository root, start `fastapi dev backend/api.py` with your virtual environment active, then open http://127.0.0.1:8000. FastAPI serves both the frontend and `/analyze`, so no separate frontend server or CORS configuration is needed. Opening the HTML file directly no longer supports uploads.
+
+Choose `backend/fake_data.csv` using the file picker, then select **Grow my rainforest**. A loading indicator appears during analysis; failures display an error and allow another attempt. Successful uploads open a forest with one simple plant per returned track and an expandable song list. **Choose another playlist** returns to the welcome screen.
+
+The sketch needs an internet connection to load p5.js 1.11.13 from a CDN. `app.js` manages the upload and screen transitions using `fetch` and `FormData`. Species, musical positioning and hover interactions are still planned.
 
 `index.html` loads the library and sketch, `style.css` styles the page, and `sketch.js` draws the plant. In the sketch, `setup()` creates the canvas once and `draw()` paints it. `noLoop()` keeps this first illustration still.
 

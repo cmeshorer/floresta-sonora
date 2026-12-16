@@ -1,8 +1,10 @@
 import csv
 from io import TextIOWrapper
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from main import analyze_playlist, read_tracks
 
@@ -37,3 +39,7 @@ def analyze(file: UploadFile):
     except ValueError as error:
         # Our validation caught a problem such as "hello" in the Year column.
         raise HTTPException(422, str(error)) from error
+
+
+# Keep this after API routes: the frontend and uploads share one origin.
+app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True), name="frontend")

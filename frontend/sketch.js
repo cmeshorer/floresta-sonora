@@ -1,13 +1,38 @@
+let forestTracks = [];
+let sketchReady = false;
+
+function showTracks(tracks) {
+  forestTracks = tracks;
+  redraw();
+}
+
 // p5 calls setup once when the page loads.
 function setup() {
   const canvas = createCanvas(600, 500);
   canvas.parent("garden");
   describe("A green stem with two oval leaves and a dusty pink flower on warm paper.");
   noLoop(); // This first drawing is still; it needs no animation yet.
+  sketchReady = true;
 }
 
 function draw() {
   background("#f5f0e5");
+  // A temporary grid: genre-based species and communities come next.
+  const columns = Math.ceil(Math.sqrt(forestTracks.length));
+  const rows = Math.ceil(forestTracks.length / columns);
+  forestTracks.forEach((track, index) => {
+    const cellWidth = width / columns;
+    const cellHeight = height / rows;
+    push();
+    translate((index % columns + 0.5) * cellWidth, (Math.floor(index / columns) + 0.5) * cellHeight);
+    scale(Math.min(cellWidth / 180, cellHeight / 340));
+    translate(-300, -275);
+    drawPlant();
+    pop();
+  });
+}
+
+function drawPlant() {
 
   // Coordinates start at the top-left: x grows right, y grows down.
   // A line takes its start (x, y) and end (x, y).
