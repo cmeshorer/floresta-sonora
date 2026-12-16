@@ -5,7 +5,7 @@ export const ANIMATION = {
     amplitude: 0.09, speed: 0.8, detail: 0.02, phaseSpread: 8,
     gust: { strength: 0.075, speed: 0.4, travel: 5 },
   },
-  bloom: { duration: 450, closedScale: 0.3, lensDelay: 550 },
+  bloom: { duration: 450, closedScale: 0.3 },
   reveal: { speed: 0.18, fadeAmount: 0.65, threshold: 0.01 },
   lens: { initialScale: 0.8, growth: 0.2, specimenOpacity: 0.25 },
 }

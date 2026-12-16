@@ -47,7 +47,7 @@ The first version will include a manual day/night switch. A later version could 
 
 ## 🦋 Interaction and sound
 
-**Implemented motion:** plants sprout in a staggered sequence over roughly four seconds, then sway gently at different phases. Flowering plants open their petals on hover; bromeliad bracts widen, while ferns retain their leaf silhouette. The DNA lens appears after a short delay so the opening is visible. Hover detection follows growth and wind transforms. Reduced-motion preferences show fully grown plants without wind and apply hover changes immediately.
+**Implemented motion:** plants sprout in a staggered sequence over roughly four seconds, then sway gently at different phases. Flowering plants open their petals on hover; bromeliad bracts widen, while ferns retain their leaf silhouette. Click or tap a plant to open its DNA lens; hover alone only opens the flower. Hover detection follows growth and wind transforms. Reduced-motion preferences show fully grown plants without wind and apply hover changes immediately.
 
 - 🌺 Hovering over a plant or tapping it opens the flower and reveals the song, artist and album.
 - 🎧 A click or tap enables audio. Each species has its own sound.
@@ -56,7 +56,7 @@ The first version will include a manual day/night switch. A later version could 
 
 ## 🧬 Musical DNA
 
-**Current prototype:** hover over a plant to reveal a circular lens with a pale version of its species silhouette. The complete song title appears above it, each leaf carries one release-decade label in its leaf color, and a single duration phrase reads vertically along the stem. This replaces repeated characters with readable values. The lens stays within the canvas and scales down on smaller screens. Flower-opening animation and sound remain future experiments.
+**Current prototype:** click or tap a plant to reveal a circular lens with a pale version of its species silhouette. The complete song title appears above it, each leaf carries one release-decade label in its leaf color, and a single duration phrase reads vertically along the stem. This replaces repeated characters with readable values. The lens stays within the canvas and scales down on smaller screens. Click anywhere on the page to close the lens, or press Escape while the canvas is focused. A subsequent click on a plant opens its lens. Sound remains a future experiment.
 
 At rest, each plant looks like a botanical illustration. On hover, its flower opens and its leaves, veins or silhouette gradually reveal letters, numbers and symbols drawn from the song's metadata. The plant keeps its recognizable shape and color while revealing the music that created it. A note accompanies the transformation once audio is enabled. 🌿🎵
 
