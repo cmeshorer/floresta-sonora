@@ -47,6 +47,8 @@ The first version will include a manual day/night switch. A later version could 
 
 ## 🦋 Interaction and sound
 
+**Implemented motion:** plants sprout in a staggered sequence over roughly four seconds, then sway gently at different phases. Flowering plants open their petals on hover; bromeliad bracts widen, while ferns retain their leaf silhouette. The DNA lens appears after a short delay so the opening is visible. Hover detection follows growth and wind transforms. Reduced-motion preferences show fully grown plants without wind and apply hover changes immediately.
+
 - 🌺 Hovering over a plant or tapping it opens the flower and reveals the song, artist and album.
 - 🎧 A click or tap enables audio. Each species has its own sound.
 - 🎹 A plant plays one note when the pointer enters it. The next note waits until the pointer leaves and returns.
@@ -118,6 +120,7 @@ The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Elec
 - Genre-to-species rules live in `MUSIC.species`; the forest, lens and legend all use the same mapping.
 - src/forest/layout.js assigns plants to positions, calculating their visual properties once per layout.
 - src/forest/interaction.js calculates screen bounds and selects the hovered plant.
+- src/forest/motion.js calculates time-based growth and gentle wind; motion settings live in `ANIMATION.growth`, `ANIMATION.wind` and `ANIMATION.bloom`.
 - src/forest/plants.js draws the species and their fading DNA overlay.
 - src/forest/geometry.js shares fern and flowering-plant leaf geometry between the drawing and lens labels.
 - src/forest/loupe.js draws the magnifying lens and its readable metadata.

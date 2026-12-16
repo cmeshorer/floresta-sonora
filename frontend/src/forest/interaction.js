@@ -20,10 +20,14 @@ export function findHoveredPlant(plants, pointer) {
   let hovered = null
   let nearest = Infinity
   for (const plant of plants) {
-    const { x, y, height, halfWidth } = plant.bounds
-    if (Math.abs(pointer.x - x) > Math.max(halfWidth, FOREST.hitArea.minHalfWidth)
+    if (plant.growth < 0.1) continue
+    const { x, y } = plant.bounds
+    const height = plant.bounds.height * plant.growth
+    const halfWidth = plant.bounds.halfWidth * plant.growth
+    const pointerX = pointer.x - plant.sway * (pointer.y - y)
+    if (Math.abs(pointerX - x) > Math.max(halfWidth, FOREST.hitArea.minHalfWidth)
       || pointer.y < y - height || pointer.y > y) continue
-    const distance = Math.hypot((pointer.x - x) / Math.max(halfWidth, FOREST.hitArea.minDimension),
+    const distance = Math.hypot((pointerX - x) / Math.max(halfWidth, FOREST.hitArea.minDimension),
       (pointer.y - (y - height / 2)) / Math.max(height, FOREST.hitArea.minDimension))
     if (distance < nearest) { nearest = distance; hovered = plant }
   }

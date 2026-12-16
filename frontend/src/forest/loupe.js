@@ -8,8 +8,10 @@ export function drawLoupe(p, plant) {
   const { decade, palette } = plant
   const radius = Math.max(1, Math.min(LOUPE.circle.radius, (p.width - 2 * LOUPE.placement.margin) / 2, (p.height - 2 * LOUPE.placement.margin) / 2))
   // Anchor to the plant's crown, so moving within it doesn't move the lens.
-  const crownY = plant.bounds.y - plant.bounds.height
-  const x = p.constrain(plant.bounds.x, radius + LOUPE.placement.margin, p.width - radius - LOUPE.placement.margin)
+  const crownHeight = plant.bounds.height * (plant.growth ?? 1)
+  const crownY = plant.bounds.y - crownHeight
+  const crownX = plant.bounds.x - (plant.sway ?? 0) * crownHeight
+  const x = p.constrain(crownX, radius + LOUPE.placement.margin, p.width - radius - LOUPE.placement.margin)
   const y = p.constrain(crownY - radius - LOUPE.placement.gap, radius + LOUPE.placement.margin, p.height - radius - LOUPE.placement.margin)
 
   p.push()
