@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from main import analyze_playlist, read_tracks
 
 
-app = FastAPI(title="Listening History Explorer")
+app = FastAPI(title="Floresta Sonora")
 
 
 @app.exception_handler(Exception)

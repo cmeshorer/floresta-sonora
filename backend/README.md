@@ -1,4 +1,4 @@
-# 🎶 Listening History Explorer
+# 🌿🎶 Floresta Sonora — Backend
 
 A small Python project that analyzes your favorite songs. Provide a playlist to explore which genres and release decades are most represented.
 
