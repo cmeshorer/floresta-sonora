@@ -41,5 +41,8 @@ def analyze(file: UploadFile):
         raise HTTPException(422, str(error)) from error
 
 
-# Keep this after API routes: the frontend and uploads share one origin.
-app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True), name="frontend")
+# Build with npm run build in frontend, then restart to serve the React app.
+# Development uses Vite, so the API can start before a build exists.
+frontend_dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if frontend_dist.is_dir():
+    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")

@@ -4,17 +4,7 @@
 
 The forest unfolds across the pages of a botanical field journal. A long song rises above its neighbors. Two tracks from the same album grow side by side. As the pointer brushes past a flower, its petals open, the song title appears and a note rings out. 🌺
 
-**🌱 Status** — The first p5.js sketch draws a simple plant from geometric shapes. The [playlist API](../backend/README.md) is implemented but not connected to the sketch yet. The sections below describe the planned experience.
-
-## Open the first sketch
-
-From the repository root, start `fastapi dev backend/api.py` with your virtual environment active, then open http://127.0.0.1:8000. FastAPI serves both the frontend and `/analyze`, so no separate frontend server or CORS configuration is needed. Opening the HTML file directly no longer supports uploads.
-
-Choose `backend/fake_data.csv` using the file picker, then select **Grow my rainforest**. A loading indicator appears during analysis; failures display an error and allow another attempt. Successful uploads open a forest with one simple plant per returned track and an expandable song list. **Choose another playlist** returns to the welcome screen.
-
-The sketch needs an internet connection to load p5.js 1.11.13 from a CDN. `app.js` manages the upload and screen transitions using `fetch` and `FormData`. Species, musical positioning and hover interactions are still planned.
-
-`index.html` loads the library and sketch, `style.css` styles the page, and `sketch.js` draws the plant. In the sketch, `setup()` creates the canvas once and `draw()` paints it. `noLoop()` keeps this first illustration still.
+**🌱 Status** — The React frontend uploads CSVs to the playlist API and draws a simple plant per track using p5.js. The sections below describe the broader artistic vision; setup instructions follow.
 
 ## 🎨 Art direction
 
@@ -66,7 +56,7 @@ When the pointer leaves, the typography dissolves back into organic vegetation. 
 
 ## 🛠️ Implementation plan
 
-The frontend will use plain HTML, CSS and JavaScript with p5.js. The planned files are `index.html` for the canvas and controls, `style.css` for the page and typography, and `sketch.js` for drawing and interaction.
+The frontend uses React for screens and upload state, CSS for styling, and p5.js instance mode for drawing. The sketch lives in `src/forestSketch.js`; React components host the canvas and manage interaction with the API.
 
 1. ✏️ **First plant** — The sketch draws a fictional track as a curved stem, two leaves and a flower. Bézier curves trace the leaf edges.
 2. 🌿 **Small grove** — The sketch assigns each plant a species, height, palette and position before the animation begins.
@@ -81,3 +71,38 @@ The frontend will use plain HTML, CSS and JavaScript with p5.js. The planned fil
 - 🚇 [Train Jazz](https://www.trainjazz.com/) inspired the idea of turning patterns in everyday data into sound.
 
 [← Back to the project](../README.md)
+## Run locally
+
+From the repository root, start the backend with your Python environment active:
+
+```bash
+./.venv/bin/python -m fastapi dev backend/api.py
+```
+
+In another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the URL Vite prints (usually http://localhost:5173) and select ../backend/fake_data.csv using the picker. Vite proxies /analyze to http://127.0.0.1:8000. Keep both servers running.
+
+## Understand the code
+
+- src/App.jsx stores the analyzed tracks and chooses which screen to render.
+- src/components/UploadScreen.jsx manages loading, errors, FormData and fetch.
+- src/components/Rainforest.jsx displays the tracks and the restart button.
+- src/components/ForestCanvas.jsx creates and cleans up the p5 instance.
+- src/forestSketch.js draws the plants using p5 instance mode.
+- src/index.css preserves the botanical page styling.
+
+React owns the interface; p5 owns the canvas. Uploads time out after 30 seconds, and leaving the upload component aborts its pending request.
+
+## Check the app
+
+Run npm run lint and npm run build. In the browser, try the fictional CSV, an invalid CSV, a stopped backend, and choosing another playlist. Check that only one canvas appears.
+
+For a built version, run `npm run build` in `frontend`, then restart FastAPI. It serves `frontend/dist` at http://127.0.0.1:8000. During development, use the Vite URL for live updates.
+
