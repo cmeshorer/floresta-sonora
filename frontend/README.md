@@ -4,7 +4,13 @@
 
 The forest unfolds across the pages of a botanical field journal. A long song rises above its neighbors. Two tracks from the same album grow side by side. As the pointer brushes past a flower, its petals open, the song title appears and a note rings out. 🌺
 
-**🌱 Status** — The [playlist API](../backend/README.md) is ready. This document describes the planned p5.js experience.
+**🌱 Status** — The first p5.js sketch draws a simple plant from geometric shapes. The [playlist API](../backend/README.md) is implemented but not connected to the sketch yet. The sections below describe the planned experience.
+
+## Open the first sketch
+
+Open `index.html` in your browser. This initial sketch needs an internet connection to load p5.js 1.11.13 from a CDN, but does not need the backend running.
+
+`index.html` loads the library and sketch, `style.css` styles the page, and `sketch.js` draws the plant. In the sketch, `setup()` creates the canvas once and `draw()` paints it. `noLoop()` keeps this first illustration still.
 
 ## 🎨 Art direction
 

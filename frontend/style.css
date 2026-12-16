@@ -1,0 +1,32 @@
+body {
+  margin: 0;
+  padding: 40px 20px;
+  background: #f5f0e5;
+  color: #314d40;
+  font-family: Georgia, serif;
+}
+
+main {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 12px 0;
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: normal;
+}
+
+.eyebrow {
+  font: 0.75rem system-ui, sans-serif;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+  margin-top: 24px;
+  border: 1px solid #dcd5c5;
+}
