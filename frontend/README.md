@@ -8,7 +8,7 @@ The forest unfolds across the pages of a botanical field journal. A long song ri
 
 ## 🎨 Art direction
 
-The forest view fills almost the entire viewport. The title and playlist controls float over the canvas. A collapsible genre legend sits beside “Songs in this forest” at the bottom, identifying each genre's plant silhouette; colors represent decades. Plants spread widely across the scene, with a gentle pull toward their genre centers and no circular boundaries or ground shading. The canvas resizes with the browser. On small screens, the scene keeps a minimum height so the plants and controls have room.
+The forest fills the entire viewport with no outer frame or reserved header space. Plants extend from near the top edge to the bottom, behind the floating title and controls. A collapsible genre legend sits beside “Songs in this forest,” identifying each genre's plant silhouette; colors represent decades. Genre preferences guide placement without circular boundaries or ground shading. The canvas resizes with the browser, including on small screens.
 
 Fine leaf veins and translucent layers of emerald, ochre and dusty pink give the forest the quiet warmth of a hand-painted botanical illustration on paper. Stems bend slightly and neighboring leaves overlap. Song labels stay hidden until a visitor explores a plant.
 
@@ -35,7 +35,7 @@ Songs without a release year take on neutral colors. Missing or unfamiliar genre
 
 The forest groups related genres into neighboring clusters. Samba grows near Bossa Nova, Jazz near Bossa Nova and Soul, and Funk near Soul and Hip-Hop. Ambient grows beside Electronic and Experimental. These manually chosen relationships express an artistic interpretation, not a strict classification.
 
-Each genre has a fixed center, with wide horizontal and vertical offsets spreading its plants across neighboring regions. Positions are calculated once for each playlist and stay stable on redraw. Missing or unfamiliar genres grow around an “Other / unknown” area. Album clusters and swaying leaves remain future ideas. 🌬️
+Staggered planting positions cover the whole canvas, including its edges. Edge plants are deliberately cropped at the sides, top and bottom, suggesting a forest that continues beyond the screen. Each genre chooses available positions nearest its preferred center, preserving loose relationships while filling the scene. The layout stays stable on redraw and adapts when the window resizes. Missing or unfamiliar genres use an “Other / unknown” center. The centered title floats above the plants without reserving a separate header area. Album clusters and swaying leaves remain future ideas. 🌬️
 
 ## ☀️ From daylight to fireflies 🌙
 

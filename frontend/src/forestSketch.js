@@ -28,7 +28,23 @@ const communities = {
 }
 const clearing = { x: 0.60, y: 0.24, label: 'Other / unknown' }
 
-function layoutCommunities(tracks) {
+function layoutCommunities(tracks, aspectRatio) {
+  if (!tracks.length) return []
+  // Fill the whole scene with staggered slots, then let each genre choose the
+  // nearest available slot. This keeps neighborhoods without leaving large gaps.
+  const columns = Math.ceil(Math.sqrt(tracks.length * aspectRatio))
+  const rows = Math.ceil(tracks.length / columns)
+  const slots = []
+  for (let row = 0; row < rows; row++) {
+    const count = Math.min(columns, tracks.length - row * columns)
+    for (let column = 0; column < count; column++) {
+      slots.push({
+        x: count === 1 ? 0.5 : column / (count - 1),
+        y: rows === 1 ? 0.5 : Math.max(0, Math.min(1,
+          (row + Math.sin(column * 5 + row * 2) * 0.12) / (rows - 1))),
+      })
+    }
+  }
   const groups = new Map()
   for (const track of tracks) {
     const genre = (track.genre ?? '').trim().toLowerCase()
@@ -38,16 +54,15 @@ function layoutCommunities(tracks) {
   }
   const plants = []
   for (const [community, members] of groups) {
-    members.forEach((track, index) => {
-      // Wide, overlapping regions rather than circular islands. The fractional
-      // sequences give each plant a stable offset, including single-track genres.
-      const offsetX = ((index * 0.618 + community.y * 3.7) % 1) - 0.5
-      const offsetY = ((index * 0.754 + community.x * 2.3) % 1) - 0.5
+    members.forEach((track) => {
+      slots.sort((a, b) =>
+        Math.hypot(a.x - community.x, a.y - community.y)
+        - Math.hypot(b.x - community.x, b.y - community.y))
+      const slot = slots.shift()
       plants.push({
         track,
-        // Blend a broad spread with the genre center, keeping roots off the edges.
-        x: 30 + (community.x * 0.4 + (offsetX + 0.5) * 0.6) * 540,
-        y: 80 + (community.y * 0.4 + (offsetY + 0.5) * 0.6) * 390,
+        x: slot.x,
+        y: slot.y,
         scale: 0.36,
       })
     })
@@ -57,27 +72,24 @@ function layoutCommunities(tracks) {
 }
 
 export function createForestSketch(tracks, container) {
-  const plants = layoutCommunities(tracks)
+  let plants = []
   return (p) => {
     p.setup = () => {
       p.createCanvas(container.clientWidth, container.clientHeight)
+      plants = layoutCommunities(tracks, p.width / p.height)
       p.describe('One plant per song, spread across the forest with loosely related musical neighbors. A genre legend is available below the forest.')
       p.noLoop()
     }
     p.windowResized = () => {
+      plants = layoutCommunities(tracks, container.clientWidth / container.clientHeight)
       p.resizeCanvas(container.clientWidth, container.clientHeight)
     }
     p.draw = () => {
       p.background('#f5f0e5')
       if (!tracks.length) return
-      // Leave space for the floating title and bottom controls.
-      const top = 140
-      const groundHeight = Math.max(240, p.height - top - 75)
-      const sceneScale = Math.min(p.width / 600, groundHeight / 500)
+      // Edge plants are intentionally cropped, like a forest beyond the window.
+      const sceneScale = Math.min(p.width / 600, p.height / 500)
       for (const plant of plants) {
-        p.push()
-        p.translate(plant.x / 600 * p.width, top + plant.y / 500 * groundHeight)
-        p.scale(plant.scale * sceneScale)
         const track = plant.track
         const duration = Number.isFinite(track.duration) && track.duration > 0
           ? track.duration : 270
@@ -86,6 +98,14 @@ export function createForestSketch(tracks, container) {
         const decade = Number.isInteger(track.year) && track.year > 0
           ? Math.floor(track.year / 10) * 10 : null
         const palette = decadePalettes[decade] ?? neutralPalette
+
+        const plantHeight = 310 * plant.scale * sceneScale * heightScale
+        // Position the plant's middle across the full height, not just its root.
+        // The first and last rows continue beyond the top and bottom edges.
+        const rootY = plant.y * p.height + plantHeight / 2
+        p.push()
+        p.translate(plant.x * p.width, rootY)
+        p.scale(plant.scale * sceneScale)
 
         // Put the root at the community position before scaling the height.
         p.scale(1, heightScale)

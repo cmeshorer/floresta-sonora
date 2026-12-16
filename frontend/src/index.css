@@ -66,32 +66,38 @@ canvas {
 }
 
 /* The forest becomes the page; the interface floats over its edges. */
-body:has(.forest-page) { padding: 12px; }
+body:has(.forest-page) { padding: 50px; }
 .forest-page { max-width: none; }
 .forest-scene {
   position: relative;
   isolation: isolate;
   margin: 0;
-  height: calc(100svh - 24px);
-  min-height: 640px;
+  height: calc(100svh - 100px);
+  min-height: 0;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 0;
   background: #f5f0e5;
   box-shadow: inset 0 0 0 1px #dcd5c5;
 }
-.forest-canvas { position: absolute; inset: 0; z-index: -1; }
+.forest-canvas { position: absolute; inset: 0; z-index: 0; }
 .forest-canvas canvas { margin: 0; border: 0; max-width: none; }
 .forest-heading {
   position: absolute;
   top: 28px;
-  left: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  text-align: center;
+  z-index: 2;
   pointer-events: none;
-  text-shadow: 0 2px 16px #f5f0e5;
+  text-shadow: 0 0 10px #f5f0e5, 0 2px 24px #f5f0e5, 0 0 40px #f5f0e5;
 }
 .forest-heading h1 { font-size: clamp(2rem, 4vw, 3.8rem); margin: 8px 0; }
 .forest-heading p { margin: 8px 0; }
 .forest-heading > p:last-child { color: #687264; font-size: 0.9rem; }
 .forest-controls {
+  z-index: 3;
   position: absolute;
   bottom: 20px;
   left: 28px;
@@ -119,9 +125,9 @@ body:has(.forest-page) { padding: 12px; }
 .genre-legend p { max-width: 240px; color: #687264; line-height: 1.5; }
 .forest-controls ul { max-height: 28vh; overflow-y: auto; padding-left: 20px; }
 @media (max-width: 600px) {
-  body:has(.forest-page) { padding: 6px; }
-  .forest-scene { height: calc(100svh - 12px); }
-  .forest-heading { top: 20px; left: 20px; }
+  body:has(.forest-page) { padding: 50px; }
+  .forest-scene { height: calc(100svh - 100px); }
+  .forest-heading { top: 20px; }
   .forest-controls { left: 12px; right: 12px; bottom: 12px; gap: 8px; }
   .forest-controls { flex-wrap: wrap; }
   .forest-guides { flex-wrap: wrap; }
