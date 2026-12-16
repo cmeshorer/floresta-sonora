@@ -12,6 +12,8 @@ Fine leaf veins and translucent layers of emerald, ochre and dusty pink give the
 
 ## 🌱 How a song becomes a plant
 
+**Implemented:** genre selects the silhouette, duration scales its height, and decade sets its palette. Durations from 90 to 600 seconds map to 45–100% height, anchored at the roots; values outside that range are clamped. Missing or invalid durations default to 270 seconds. Decades from the 1950s through the 2020s have distinct leaf/flower palettes; missing or unsupported years use neutral colors. Other mappings below remain planned.
+
 Each entry in the API's `tracks` array grows into one plant. The same playlist can contain several plants for the same song if the CSV has repeated rows.
 
 | Track field | Botanical feature | How it appears |
@@ -93,7 +95,7 @@ Open the URL Vite prints (usually http://localhost:5173) and select ../backend/f
 
 The repository includes 20 unique fictional songs in [`backend/fake_data.csv`](../backend/fake_data.csv), so no personal music export is needed. Upload it through the file picker to grow 20 plants.
 
-The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Electronic, with release years spanning the 1950s–2020s. Jazz and Bossa Nova now have distinct silhouettes; other genres use the default flower. Shared artists and albums provide material for future clusters. Varied durations, sizes and play counts support the planned visual mappings; blank values and one zero play count provide examples for their defaults. Those additional mappings are not implemented yet.
+The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Electronic, with release years spanning the 1950s–2020s. Jazz and Bossa Nova have distinct silhouettes; other genres use the default flower. Durations change plant height, and decades change their colors. Shared artists and albums provide material for future clusters. Size and play-count mappings remain planned; blank values and one zero play count provide examples for their defaults.
 
 ## Understand the code
 
