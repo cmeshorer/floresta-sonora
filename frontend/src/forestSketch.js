@@ -63,7 +63,8 @@ function layoutCommunities(tracks, aspectRatio) {
         track,
         x: slot.x,
         y: slot.y,
-        scale: 0.36,
+        scale: 0.23,
+        reveal: 0,
       })
     })
   }
@@ -73,12 +74,19 @@ function layoutCommunities(tracks, aspectRatio) {
 
 export function createForestSketch(tracks, container) {
   let plants = []
+  let pointer = null
   return (p) => {
     p.setup = () => {
-      p.createCanvas(container.clientWidth, container.clientHeight)
+      const canvas = p.createCanvas(container.clientWidth, container.clientHeight)
+      canvas.elt.addEventListener('pointermove', (event) => {
+        const bounds = canvas.elt.getBoundingClientRect()
+        pointer = { x: (event.clientX - bounds.left) * p.width / bounds.width,
+          y: (event.clientY - bounds.top) * p.height / bounds.height }
+      })
+      canvas.elt.addEventListener('pointerleave', () => { pointer = null })
       plants = layoutCommunities(tracks, p.width / p.height)
       p.describe('One plant per song, spread across the forest with loosely related musical neighbors. A genre legend is available below the forest.')
-      p.noLoop()
+      p.frameRate(30)
     }
     p.windowResized = () => {
       plants = layoutCommunities(tracks, container.clientWidth / container.clientHeight)
@@ -87,8 +95,28 @@ export function createForestSketch(tracks, container) {
     p.draw = () => {
       p.background('#f5f0e5')
       if (!tracks.length) return
-      // Edge plants are intentionally cropped, like a forest beyond the window.
       const sceneScale = Math.min(p.width / 600, p.height / 500)
+      let hovered = null
+      let nearest = Infinity
+      // Calculate screen bounds first so overlapping plants select one target.
+      for (const plant of plants) {
+        const duration = Number.isFinite(plant.track.duration) && plant.track.duration > 0
+          ? plant.track.duration : 270
+        const heightScale = p.map(p.constrain(duration, 90, 600), 90, 600, 0.45, 1)
+        const scale = plant.scale * sceneScale
+        const height = 310 * scale * heightScale
+        const halfWidth = 94 * scale
+        const x = halfWidth + 4 + plant.x * (p.width - 2 * halfWidth - 8)
+        const y = height + 4 + plant.y * (p.height - height - 8)
+        plant.bounds = { x, y, height, halfWidth }
+        if (pointer && Math.abs(pointer.x - x) <= Math.max(halfWidth, 10)
+          && pointer.y >= y - height && pointer.y <= y) {
+          const distance = Math.hypot((pointer.x - x) / Math.max(halfWidth, 1),
+            (pointer.y - (y - height / 2)) / Math.max(height, 1))
+          if (distance < nearest) { nearest = distance; hovered = plant }
+        }
+      }
+      p.cursor(hovered ? 'pointer' : 'default')
       for (const plant of plants) {
         const track = plant.track
         const duration = Number.isFinite(track.duration) && track.duration > 0
@@ -99,19 +127,97 @@ export function createForestSketch(tracks, container) {
           ? Math.floor(track.year / 10) * 10 : null
         const palette = decadePalettes[decade] ?? neutralPalette
 
-        const plantHeight = 310 * plant.scale * sceneScale * heightScale
-        // Position the plant's middle across the full height, not just its root.
-        // The first and last rows continue beyond the top and bottom edges.
-        const rootY = plant.y * p.height + plantHeight / 2
+        plant.reveal = p.lerp(plant.reveal, plant === hovered ? 1 : 0, 0.18)
         p.push()
-        p.translate(plant.x * p.width, rootY)
+        p.translate(plant.bounds.x, plant.bounds.y)
         p.scale(plant.scale * sceneScale)
 
         // Put the root at the community position before scaling the height.
         p.scale(1, heightScale)
         p.translate(-300, -420)
+        p.drawingContext.globalAlpha = 1 - plant.reveal * 0.65
         drawPlant(p, track.genre, palette)
+        p.drawingContext.globalAlpha = 1
+        if (plant.reveal > 0.01) drawDNA(p, track, palette, plant.reveal)
         p.pop()
+      }
+      if (hovered) {
+        drawLoupe(p, hovered, pointer)
+      }
+    }
+  }
+}
+
+function drawLoupe(p, plant, pointer) {
+  const track = plant.track
+  const decade = Number.isInteger(track.year) ? Math.floor(track.year / 10) * 10 : null
+  const palette = decadePalettes[decade] ?? neutralPalette
+  const radius = Math.max(1, Math.min(220, (p.width - 20) / 2, (p.height - 20) / 2))
+  const x = p.constrain(pointer.x + radius * 0.6, radius + 10, p.width - radius - 10)
+  const y = p.constrain(pointer.y - radius * 0.25, radius + 10, p.height - radius - 10)
+
+  p.push()
+  p.translate(x, y)
+  // Ease the lens open using the same progress as the plant's DNA reveal.
+  p.scale((radius / 220) * (0.8 + plant.reveal * 0.2))
+  p.drawingContext.shadowColor = '#243e3740'
+  p.drawingContext.shadowBlur = 35
+  p.fill('#fcf8ed')
+  p.stroke(palette.leaf)
+  p.strokeWeight(3)
+  p.circle(0, 0, 432)
+  p.drawingContext.shadowBlur = 0
+
+  // Each letter sits on a circle: x = cos(angle) * radius, y = sin(angle) * radius.
+  // No masks, pixel sampling or clipping.
+  const rings = [
+    { text: track.name, radius: 165, color: '#315b48' },
+    { text: track.artist, radius: 127, color: '#a35477' },
+    { text: track.album, radius: 89, color: '#846127' },
+    { text: `${track.genre || 'Unknown'} · ${track.year ?? '?'} · ${track.duration ?? '?'}s`,
+      radius: 51, color: '#72618c' },
+  ]
+  const context = p.drawingContext
+  context.save()
+  context.globalAlpha = 1
+  context.font = 'bold 17px monospace'
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  for (const ring of rings) {
+    const letters = Array.from(`${ring.text || '?'} · `)
+    const count = Math.floor(2 * Math.PI * ring.radius / 18)
+    context.fillStyle = ring.color
+    for (let i = 0; i < count; i++) {
+      const angle = -Math.PI / 2 + i * 2 * Math.PI / count
+      context.fillText(letters[i % letters.length],
+        Math.cos(angle) * ring.radius, Math.sin(angle) * ring.radius)
+    }
+  }
+  context.restore()
+  p.pop()
+}
+
+function drawDNA(p, track, palette, amount) {
+  const letters = Array.from(`${track.name} · ${track.artist} · ${track.year ?? '?'} · `)
+  const color = p.color(palette.leaf)
+  color.setAlpha(amount * 255)
+  p.fill(color)
+  p.noStroke()
+  p.textFont('monospace')
+  p.textSize(15)
+  p.textAlign(p.CENTER, p.CENTER)
+  // Metadata traces the stem and leaf veins; the original silhouette stays visible.
+  for (let i = 0; i < 17; i++) {
+    p.text(letters[i % letters.length], 300, 410 - i * 15)
+  }
+  const genre = (track.genre ?? '').trim().toLowerCase()
+  const levels = genre === 'jazz' ? 7 : 2
+  for (let level = 0; level < levels; level++) {
+    const y = levels === 7 ? 375 - level * 32 : 310 - level * 60
+    const side = levels === 7 || level === 0 ? -1 : 1
+    for (const direction of levels === 7 ? [-1, 1] : [side]) {
+      for (let i = 1; i < 5; i++) {
+        p.text(letters[(level * 4 + i) % letters.length], 300 + direction * i * 15, y - i * 3)
       }
     }
   }
