@@ -4,7 +4,7 @@
 
 The forest unfolds across the pages of a botanical field journal. A long song rises above its neighbors. Two tracks from the same album grow side by side. As the pointer brushes past a flower, its petals open, the song title appears and a note rings out. 🌺
 
-**🌱 Status** — The React frontend uploads CSVs to the playlist API and draws a simple plant per track using p5.js. The sections below describe the broader artistic vision; setup instructions follow.
+**🌱 Status** — The React frontend uploads CSVs to the playlist API and draws one plant per track using p5.js: a fern for Jazz, a bromeliad for Bossa Nova, and a flowering plant for other or missing genres. Plants currently sit in a grid. The sections below describe the broader artistic vision; setup instructions follow.
 
 ## 🎨 Art direction
 
@@ -93,7 +93,7 @@ Open the URL Vite prints (usually http://localhost:5173) and select ../backend/f
 
 The repository includes 20 unique fictional songs in [`backend/fake_data.csv`](../backend/fake_data.csv), so no personal music export is needed. Upload it through the file picker to grow 20 plants.
 
-The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Electronic, with release years spanning the 1950s–2020s. Shared artists and albums provide material for future clusters. Varied durations, sizes and play counts support the planned visual mappings; blank values and one zero play count provide examples for their defaults. These differences do not affect the current plant shapes yet.
+The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Electronic, with release years spanning the 1950s–2020s. Jazz and Bossa Nova now have distinct silhouettes; other genres use the default flower. Shared artists and albums provide material for future clusters. Varied durations, sizes and play counts support the planned visual mappings; blank values and one zero play count provide examples for their defaults. Those additional mappings are not implemented yet.
 
 ## Understand the code
 

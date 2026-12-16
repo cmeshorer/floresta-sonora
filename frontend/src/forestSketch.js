@@ -2,7 +2,7 @@ export function createForestSketch(tracks) {
   return (p) => {
     p.setup = () => {
       p.createCanvas(600, 500)
-      p.describe('Green stems, oval leaves and pink flowers, one plant per song.')
+      p.describe('One plant per song: ferns for Jazz, bromeliads for Bossa Nova, and flowering plants for other or missing genres.')
       p.noLoop()
     }
     p.draw = () => {
@@ -18,14 +18,77 @@ export function createForestSketch(tracks) {
           (Math.floor(index / columns) + 0.5) * cellHeight)
         p.scale(Math.min(cellWidth / 180, cellHeight / 340))
         p.translate(-300, -275)
-        drawPlant(p)
+        drawPlant(p, tracks[index].genre)
         p.pop()
       }
     }
   }
 }
 
-function drawPlant(p) {
+function drawPlant(p, genre) {
+  // Normalize labels so capitalization and extra spaces do not change species.
+  const normalizedGenre = (genre ?? '').trim().toLowerCase()
+  if (normalizedGenre === 'jazz') {
+    drawFern(p)
+  } else if (normalizedGenre === 'bossa nova') {
+    drawBromeliad(p)
+  } else {
+    drawFloweringPlant(p)
+  }
+}
+
+function drawFern(p) {
+  p.stroke('#476b50')
+  p.strokeWeight(3)
+  p.line(300, 420, 300, 150)
+  p.fill('#809b72')
+  p.strokeWeight(1)
+
+  // Paired leaflets grow smaller toward the top of the frond.
+  for (let level = 0; level < 7; level++) {
+    const y = 375 - level * 32
+    const leafLength = 70 - level * 7
+    for (const side of [-1, 1]) {
+      p.push()
+      p.translate(300, y)
+      p.rotate(side * -0.4)
+      p.ellipse(side * leafLength / 2, 0, leafLength, 18)
+      p.line(0, 0, side * leafLength, 0)
+      p.pop()
+    }
+  }
+}
+
+function drawBromeliad(p) {
+  p.stroke('#476b50')
+  p.strokeWeight(1)
+  p.fill('#668b72')
+
+  // Each pointed leaf starts at the same base and fans toward a different tip.
+  for (const offset of [-75, -45, 0, 45, 75]) {
+    const tipX = 300 + offset
+    const tipY = 190 + Math.abs(offset) * 1.4
+    p.beginShape()
+    p.vertex(300, 420)
+    p.bezierVertex(275, 350, tipX - 18, tipY + 45, tipX, tipY)
+    p.bezierVertex(tipX + 18, tipY + 45, 325, 350, 300, 420)
+    p.endShape(p.CLOSE)
+    p.line(300, 420, tipX, tipY)
+  }
+
+  p.stroke('#a76779')
+  p.strokeWeight(3)
+  p.line(300, 390, 300, 165)
+  p.noStroke()
+  p.fill('#c58e96')
+  for (let level = 0; level < 4; level++) {
+    const y = 230 - level * 20
+    const halfWidth = 24 - level * 4
+    p.triangle(300 - halfWidth, y, 300 + halfWidth, y, 300, y - 28)
+  }
+}
+
+function drawFloweringPlant(p) {
   // Instance mode: drawing functions live on p, not the global scope.
   p.stroke('#476b50')
   p.strokeWeight(3)

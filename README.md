@@ -12,7 +12,7 @@ From the repository root, run the analysis with Python 3. The sample uses fictio
 python3 backend/main.py
 ```
 
-To grow the sample forest, follow the [frontend setup](frontend/README.md#run-locally), then select the sample CSV in the upload screen. The current sketch draws 20 plants; genre, height and color mappings are planned next.
+To grow the sample forest, follow the [frontend setup](frontend/README.md#run-locally), then select the sample CSV in the upload screen. The current sketch draws 20 plants, with ferns for Jazz, bromeliads for Bossa Nova and default flowers for other genres. Height and color mappings are planned next.
 
 ## Explore the project
 
