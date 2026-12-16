@@ -81,6 +81,9 @@ function drawLetterPlant(p, track, palette, decade) {
     for (const offset of PLANT.bromeliad.offsets) {
       leafLabel(PLANT.root.x + offset * 0.8, 205 + Math.abs(offset) * 1.4, 48)
     }
+  } else if (species === 'grass') {
+    leafLabel(248, 265, 50)
+    leafLabel(352, 265, 50)
   } else {
     for (const leaf of flowerLeaves) leafLabel(leaf.x, leaf.y)
   }

@@ -1,6 +1,7 @@
 import { COLORS, PLANT, ANIMATION } from './constants'
 import { speciesForGenre } from './trackAppearance'
 import { fernLeaves, flowerLeaves } from './geometry'
+import { flowerRenderers } from './flowerSpecies'
 
 export function drawDNA(p, track, palette, amount) {
   const letters = Array.from(`${track.name} · ${track.artist} · ${track.year ?? '?'} · `)
@@ -36,6 +37,8 @@ export function drawPlant(p, genre, palette, bloom = 1) {
     drawFern(p, palette)
   } else if (species === 'bromeliad') {
     drawBromeliad(p, palette, bloom)
+  } else if (Object.hasOwn(flowerRenderers, species)) {
+    flowerRenderers[species](p, palette, bloom)
   } else {
     drawFloweringPlant(p, palette, bloom)
   }

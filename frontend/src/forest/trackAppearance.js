@@ -2,8 +2,11 @@ import { COLORS, MUSIC } from './constants'
 
 export const normalizeGenre = (genre) => (genre ?? '').trim().toLowerCase()
 
-export const speciesForGenre = (genre) =>
-  MUSIC.species.byGenre[normalizeGenre(genre)] ?? MUSIC.species.fallback
+export function speciesForGenre(genre) {
+  const name = normalizeGenre(genre)
+  return Object.hasOwn(MUSIC.species.byGenre, name)
+    ? MUSIC.species.byGenre[name] : MUSIC.species.fallback
+}
 
 export const speciesLabel = (genre) => MUSIC.species.labels[speciesForGenre(genre)]
 

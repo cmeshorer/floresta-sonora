@@ -4,7 +4,7 @@
 
 The forest unfolds across the pages of a botanical field journal. A long song rises above its neighbors. Two tracks from the same album grow side by side. As the pointer brushes past a flower, its petals open, the song title appears and a note rings out. 🌺
 
-**🌱 Status** — The React frontend uploads CSVs to the playlist API and draws one plant per track using p5.js: a fern for Jazz, a bromeliad for Bossa Nova, and a flowering plant for other or missing genres. Plants grow in labeled genre communities, with duration-based heights and decade palettes. The sections below describe the broader artistic vision; setup instructions follow.
+**🌱 Status** — The React frontend uploads CSVs to the playlist API and draws one plant per track using p5.js: eight silhouettes selected by genre, including ferns, bromeliads, orchids, heliconias, anthuriums, feather grass, passionflowers and fallback wildflowers. Plants grow in loose genre communities, with duration-based heights and decade palettes. The sections below describe the broader artistic vision; setup instructions follow.
 
 ## 🎨 Art direction
 
@@ -101,7 +101,7 @@ Open the URL Vite prints (usually http://localhost:5173) and select ../backend/f
 
 The repository includes 20 unique fictional songs in [`backend/fake_data.csv`](../backend/fake_data.csv), so no personal music export is needed. Upload it through the file picker to grow 20 plants.
 
-The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Electronic, with release years spanning the 1950s–2020s. Jazz and Bossa Nova have distinct silhouettes; other genres use the default flower. Durations change plant height, and decades change their colors. Shared artists and albums provide material for future clusters. Size and play-count mappings remain planned; blank values and one zero play count provide examples for their defaults.
+The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Electronic, with release years spanning the 1950s–2020s. Jazz grows as ferns, Bossa Nova as bromeliads, Soul as orchids, Funk and Samba as heliconias, Hip-Hop as anthuriums, Ambient as feather grass, and Electronic as passionflowers. Unmapped genres use wildflowers. Durations change plant height, and decades change their colors. Shared artists and albums provide material for future clusters. Size and play-count mappings remain planned; blank values and one zero play count provide examples for their defaults.
 
 ## Understand the code
 
@@ -121,7 +121,8 @@ The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Elec
 - src/forest/layout.js assigns plants to positions, calculating their visual properties once per layout.
 - src/forest/interaction.js calculates screen bounds and selects the hovered plant.
 - src/forest/motion.js calculates time-based growth and gentle wind; motion settings live in `ANIMATION.growth`, `ANIMATION.wind` and `ANIMATION.bloom`.
-- src/forest/plants.js draws the species and their fading DNA overlay.
+- src/forest/plants.js selects species renderers and draws their fading DNA overlay.
+- src/forest/flowerSpecies.js contains the orchid, heliconia, anthurium, feather-grass and passionflower drawings.
 - src/forest/geometry.js shares fern and flowering-plant leaf geometry between the drawing and lens labels.
 - src/forest/loupe.js draws the magnifying lens and its readable metadata.
 - src/index.css preserves the botanical page styling.

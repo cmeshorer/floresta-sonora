@@ -18,9 +18,23 @@ const clearing = { x: 0.60, y: 0.24, label: 'Other / unknown' }
 
 export const MUSIC = {
   species: {
-    byGenre: { jazz: 'fern', 'bossa nova': 'bromeliad' },
+    byGenre: {
+      jazz: 'fern', 'bossa nova': 'bromeliad',
+      soul: 'orchid', 'r&b': 'orchid', blues: 'orchid',
+      funk: 'heliconia', samba: 'heliconia', latin: 'heliconia',
+      'hip-hop': 'anthurium', 'hip hop': 'anthurium', rap: 'anthurium',
+      ambient: 'grass', classical: 'grass', instrumental: 'grass',
+      electronic: 'passionflower', electronica: 'passionflower',
+      disco: 'passionflower', house: 'passionflower', techno: 'passionflower',
+      experimental: 'passionflower',
+      rock: 'anthurium', alternative: 'anthurium', pop: 'orchid', folk: 'grass',
+    },
     fallback: 'flower',
-    labels: { fern: 'Fern', bromeliad: 'Bromeliad', flower: 'Flowering plant' },
+    labels: {
+      fern: 'Fern', bromeliad: 'Bromeliad', flower: 'Wildflower',
+      orchid: 'Orchid', heliconia: 'Heliconia', anthurium: 'Anthurium',
+      grass: 'Feather grass', passionflower: 'Passionflower',
+    },
   },
   communities: { positions: communities, fallback: clearing },
   duration: { min: 90, max: 600, fallback: 270, minHeight: 0.45 },
