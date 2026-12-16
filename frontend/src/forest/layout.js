@@ -1,4 +1,4 @@
-import { MUSIC, FOREST } from './constants'
+import { MUSIC, FOREST, ANIMATION } from './constants'
 import { normalizeGenre, trackAppearance } from './trackAppearance'
 
 export function layoutCommunities(tracks, aspectRatio) {
@@ -32,11 +32,15 @@ export function layoutCommunities(tracks, aspectRatio) {
         Math.hypot(a.x - community.x, a.y - community.y)
         - Math.hypot(b.x - community.x, b.y - community.y))
       const slot = slots.shift()
+      const depth = slot.y < 0.33 ? 0 : slot.y < 0.66 ? 0.5 : 1
       plants.push({
         track,
         x: slot.x,
         y: slot.y,
-        scale: FOREST.plant.scale,
+        depth,
+        scale: FOREST.plant.scale * (ANIMATION.depth.farScale
+          + (ANIMATION.depth.nearScale - ANIMATION.depth.farScale)
+            * depth),
         ...trackAppearance(track),
         reveal: 0,
       })

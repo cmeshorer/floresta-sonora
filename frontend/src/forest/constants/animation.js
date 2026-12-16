@@ -1,5 +1,7 @@
 export const ANIMATION = {
   frameRate: 30,
+  depth: { farScale: 0.7, nearScale: 1.12, farOpacity: 0.55 },
+  fireflies: { count: 28, drift: 18, speed: 0.22, glowSize: 14, coreSize: 3 },
   daylight: { cycleMs: 120000, startHour: 12, uiIntervalMs: 100 },
   growth: { duration: 2400, stagger: 1400 },
   wind: {

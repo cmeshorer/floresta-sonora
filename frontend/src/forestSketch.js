@@ -5,6 +5,7 @@ import { drawPlant, drawDNA } from './forest/plants'
 import { drawLoupe } from './forest/loupe'
 import { updateMotion } from './forest/motion'
 import { sceneLight, lightPalette } from './forest/daylight'
+import { drawFireflies } from './forest/atmosphere'
 
 export function createForestSketch(tracks, container) {
   let plants = []
@@ -99,12 +100,14 @@ export function createForestSketch(tracks, container) {
         p.applyMatrix(1, 0, plant.sway, 1, 0, 0)
         p.scale(bounds.scale * plant.growth, bounds.scale * heightScale * plant.growth)
         p.translate(-PLANT.root.x, -PLANT.root.y)
-        p.drawingContext.globalAlpha = 1 - plant.reveal * ANIMATION.reveal.fadeAmount
+        const depthOpacity = ANIMATION.depth.farOpacity + plant.depth * (1 - ANIMATION.depth.farOpacity)
+        p.drawingContext.globalAlpha = depthOpacity * (1 - plant.reveal * ANIMATION.reveal.fadeAmount)
         drawPlant(p, track.genre, palette, plant.bloom)
         p.drawingContext.globalAlpha = 1
         if (plant.reveal > ANIMATION.reveal.threshold) drawDNA(p, track, palette, plant.reveal)
         p.pop()
       }
+      drawFireflies(p, light.hour, motionPreference.matches)
       if (selectedPlant) drawLoupe(p, selectedPlant)
     }
   }

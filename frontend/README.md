@@ -8,6 +8,8 @@ The forest unfolds across the pages of a botanical field journal. A long song ri
 
 ## 🎨 Art direction
 
+**Depth and atmosphere:** plants occupy three depth layers. Distant plants are smaller and more transparent; foreground plants stay larger and clearer. Fireflies gradually appear after dusk, drift and glow at night, then fade at dawn. Reduced-motion mode disables particle movement/pulsing while keeping static nighttime lights. These are 2D depth effects, not 3D geometry.
+
 The forest fills the entire viewport with no outer frame or reserved header space. Plants extend from near the top edge to the bottom, behind the floating title and controls. A collapsible genre legend sits beside “Songs in this forest,” identifying each genre's plant silhouette; colors represent decades. Genre preferences guide placement without circular boundaries or ground shading. The canvas resizes with the browser, including on small screens.
 
 Fine leaf veins and translucent layers of emerald, ochre and dusty pink give the forest the quiet warmth of a hand-painted botanical illustration on paper. Stems bend slightly and neighboring leaves overlap. Song labels stay hidden until a visitor explores a plant.
@@ -43,7 +45,7 @@ Staggered planting positions cover the whole canvas, including its edges. Edge p
 
 The canvas background, foliage and flowers gradually shift between warm daylight, rose-colored twilight and indigo night. Floating text and controls change colors to stay readable. The cycle runs without an on-screen clock. Decade palettes remain the underlying plant colors; the lens keeps its paper background for reading.
 
-Cycle timing lives in `ANIMATION.daylight`; the four lighting palettes live in `COLORS.daylight`. Fireflies, manual controls and sound changes remain future ideas.
+Cycle timing lives in `ANIMATION.daylight`; the four lighting palettes live in `COLORS.daylight`. Fireflies are implemented; manual controls and sound changes remain future ideas.
 
 ## 🦋 Interaction and sound
 
@@ -120,6 +122,7 @@ The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Elec
 - Genre-to-species rules live in `MUSIC.species`; the forest, lens and legend all use the same mapping.
 - src/forest/layout.js assigns plants to positions, calculating their visual properties once per layout.
 - src/forest/interaction.js calculates screen bounds and selects the hovered plant.
+- src/forest/atmosphere.js handles nighttime fireflies, configured through `ANIMATION.fireflies`. Depth layers use `ANIMATION.depth`.
 - src/forest/motion.js calculates time-based growth and gentle wind; motion settings live in `ANIMATION.growth`, `ANIMATION.wind` and `ANIMATION.bloom`.
 - src/forest/plants.js selects species renderers and draws their fading DNA overlay.
 - src/forest/flowerSpecies.js contains the orchid, heliconia, anthurium, feather-grass and passionflower drawings.

@@ -12,6 +12,7 @@ const decadePalettes = {
 const neutralPalette = { leaf: '#979b8c', flower: '#b8afa3' }
 
 export const COLORS = {
+  firefly: '#e5ef9b',
   daylight: {
     night: { sky: '#111b32', ink: '#e3e5ee', tint: '#899bd6', strength: 0.55 },
     dawn: { sky: '#e6c6bf', ink: '#493b50', tint: '#cda2b6', strength: 0.24 },
