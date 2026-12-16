@@ -64,3 +64,66 @@ canvas {
   margin-top: 24px;
   border: 1px solid #dcd5c5;
 }
+
+/* The forest becomes the page; the interface floats over its edges. */
+body:has(.forest-page) { padding: 12px; }
+.forest-page { max-width: none; }
+.forest-scene {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  height: calc(100svh - 24px);
+  min-height: 640px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #f5f0e5;
+  box-shadow: inset 0 0 0 1px #dcd5c5;
+}
+.forest-canvas { position: absolute; inset: 0; z-index: -1; }
+.forest-canvas canvas { margin: 0; border: 0; max-width: none; }
+.forest-heading {
+  position: absolute;
+  top: 28px;
+  left: 36px;
+  pointer-events: none;
+  text-shadow: 0 2px 16px #f5f0e5;
+}
+.forest-heading h1 { font-size: clamp(2rem, 4vw, 3.8rem); margin: 8px 0; }
+.forest-heading p { margin: 8px 0; }
+.forest-heading > p:last-child { color: #687264; font-size: 0.9rem; }
+.forest-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 28px;
+  right: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+.forest-controls details, .forest-controls button {
+  margin: 0;
+  padding: 12px 18px;
+  border: 1px solid #d5dacb;
+  border-radius: 16px;
+  background: #f5f0e5e8;
+  color: #314d40;
+  backdrop-filter: blur(12px);
+  font-size: 0.85rem;
+}
+.forest-controls summary { cursor: pointer; }
+.forest-guides { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }
+.genre-legend ul { list-style: none; padding: 0; }
+.genre-legend li { display: flex; justify-content: space-between; gap: 20px; }
+.genre-name { text-transform: capitalize; }
+.genre-legend p { max-width: 240px; color: #687264; line-height: 1.5; }
+.forest-controls ul { max-height: 28vh; overflow-y: auto; padding-left: 20px; }
+@media (max-width: 600px) {
+  body:has(.forest-page) { padding: 6px; }
+  .forest-scene { height: calc(100svh - 12px); }
+  .forest-heading { top: 20px; left: 20px; }
+  .forest-controls { left: 12px; right: 12px; bottom: 12px; gap: 8px; }
+  .forest-controls { flex-wrap: wrap; }
+  .forest-guides { flex-wrap: wrap; }
+  .forest-controls details, .forest-controls button { padding: 10px; }
+}

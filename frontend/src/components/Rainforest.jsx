@@ -3,14 +3,31 @@ import ForestCanvas from './ForestCanvas'
 
 export default function Rainforest({ tracks, onRestart }) {
   const heading = useRef(null)
+  const genres = [...new Set(tracks.map((track) =>
+    track.genre?.trim().toLowerCase() || 'unknown'))].sort()
   useEffect(() => { heading.current.focus() }, [])
-  return <section aria-labelledby="forest-title">
-    <h2 id="forest-title" ref={heading} tabIndex={-1}>Your rainforest</h2>
-    <p>{tracks.length} songs have taken root.</p>
+  return <section className="forest-scene" aria-labelledby="forest-title">
+    <header className="forest-heading">
+      <p className="eyebrow">Your musical sanctuary</p>
+      <h1 id="forest-title" ref={heading} tabIndex={-1}>Floresta Sonora</h1>
+      <p>{tracks.length} songs have taken root.</p>
+    </header>
     <ForestCanvas tracks={tracks} />
+    <footer className="forest-controls">
+    <div className="forest-guides">
     <details><summary>Songs in this forest</summary>
       <ul>{tracks.map((track, index) => <li key={index}>{track.name} — {track.artist}</li>)}</ul>
     </details>
+    <details className="genre-legend">
+      <summary>Genre legend</summary>
+      <ul>{genres.map((genre) => <li key={genre}>
+        <span className="genre-name">{genre}</span>
+        <span>{genre === 'jazz' ? 'Fern' : genre === 'bossa nova' ? 'Bromeliad' : 'Flowering plant'}</span>
+      </li>)}</ul>
+      <p>Leaf and flower colors represent release decades.</p>
+    </details>
+    </div>
     <button type="button" onClick={onRestart}>Choose another playlist</button>
+    </footer>
   </section>
 }

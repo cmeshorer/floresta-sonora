@@ -39,44 +39,45 @@ function layoutCommunities(tracks) {
   const plants = []
   for (const [community, members] of groups) {
     members.forEach((track, index) => {
-      // A golden-angle spiral spreads roots through a small elliptical patch.
-      // Deterministic placement means a redraw never shuffles the forest.
-      const angle = index * 2.4
-      const radius = members.length === 1 ? 0 : Math.sqrt(index / (members.length - 1))
+      // Wide, overlapping regions rather than circular islands. The fractional
+      // sequences give each plant a stable offset, including single-track genres.
+      const offsetX = ((index * 0.618 + community.y * 3.7) % 1) - 0.5
+      const offsetY = ((index * 0.754 + community.x * 2.3) % 1) - 0.5
       plants.push({
         track,
-        x: community.x * 600 + Math.cos(angle) * radius * 48,
-        y: community.y * 500 + Math.sin(angle) * radius * 20,
-        scale: Math.min(0.32, 0.65 / Math.sqrt(members.length)),
+        // Blend a broad spread with the genre center, keeping roots off the edges.
+        x: 30 + (community.x * 0.4 + (offsetX + 0.5) * 0.6) * 540,
+        y: 80 + (community.y * 0.4 + (offsetY + 0.5) * 0.6) * 390,
+        scale: 0.36,
       })
     })
   }
   // Paint plants farther down the canvas last, giving overlaps a sense of depth.
-  return { plants: plants.sort((a, b) => a.y - b.y), groups }
+  return plants.sort((a, b) => a.y - b.y)
 }
 
-export function createForestSketch(tracks) {
-  const { plants, groups } = layoutCommunities(tracks)
+export function createForestSketch(tracks, container) {
+  const plants = layoutCommunities(tracks)
   return (p) => {
     p.setup = () => {
-      p.createCanvas(600, 500)
-      p.describe('One plant per song, grouped in labeled musical communities. Related genres grow nearby; unknown genres share a clearing.')
+      p.createCanvas(container.clientWidth, container.clientHeight)
+      p.describe('One plant per song, spread across the forest with loosely related musical neighbors. A genre legend is available below the forest.')
       p.noLoop()
+    }
+    p.windowResized = () => {
+      p.resizeCanvas(container.clientWidth, container.clientHeight)
     }
     p.draw = () => {
       p.background('#f5f0e5')
       if (!tracks.length) return
-      p.noStroke()
-      p.fill('#687264')
-      p.textSize(11)
-      p.textAlign(p.CENTER)
-      for (const community of groups.keys()) {
-        p.text(community.label, community.x * p.width, community.y * p.height + 38)
-      }
+      // Leave space for the floating title and bottom controls.
+      const top = 140
+      const groundHeight = Math.max(240, p.height - top - 75)
+      const sceneScale = Math.min(p.width / 600, groundHeight / 500)
       for (const plant of plants) {
         p.push()
-        p.translate(plant.x, plant.y)
-        p.scale(plant.scale)
+        p.translate(plant.x / 600 * p.width, top + plant.y / 500 * groundHeight)
+        p.scale(plant.scale * sceneScale)
         const track = plant.track
         const duration = Number.isFinite(track.duration) && track.duration > 0
           ? track.duration : 270
