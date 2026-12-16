@@ -125,6 +125,7 @@ The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Elec
 - src/forest/atmosphere.js handles nighttime fireflies, configured through `ANIMATION.fireflies`. Depth layers use `ANIMATION.depth`.
 - src/forest/motion.js calculates time-based growth and gentle wind; motion settings live in `ANIMATION.growth`, `ANIMATION.wind` and `ANIMATION.bloom`.
 - src/forest/plants.js selects species renderers and draws their fading DNA overlay.
+- src/forest/renderPlant.js animates each plant's bloom and reveal, applies its lighting and depth opacity, and draws it with growth and wind transforms.
 - src/forest/flowerSpecies.js contains the orchid, heliconia, anthurium, feather-grass and passionflower drawings.
 - src/forest/geometry.js shares fern and flowering-plant leaf geometry between the drawing and lens labels.
 - src/forest/loupe.js draws the magnifying lens and its readable metadata.
@@ -136,7 +137,7 @@ Canvas settings live in `src/forest/constants/`; DOM styles use CSS custom prope
 JavaScript constants are grouped into nested objects by purpose: `COLORS.background.page`, `FOREST.layout.jitter`, `PLANT.fern.leaf.length`, `LOUPE.text.title.size`, `MUSIC.duration.max` and `ANIMATION.reveal.speed`. CSS variables remain flat, using descriptive names such as `--space-large` and `--forest-padding`.
 
 React owns the interface; p5 owns the canvas.
-The sketch recomputes layout and screen bounds when the canvas resizes. Each animation frame only selects a hover target, animates its reveal and paints the scene. The upload state remains in UploadScreen so the form stays easy to follow.
+The sketch recomputes layout and screen bounds when the canvas resizes. Each animation frame updates daylight and motion, selects a hover target, renders the plants and fireflies, and draws the selected plant's lens. The upload state remains in UploadScreen so the form stays easy to follow.
 
 ## Check the app
 

@@ -1,10 +1,10 @@
-import { PLANT, ANIMATION } from './forest/constants'
+import { ANIMATION } from './forest/constants'
 import { layoutCommunities } from './forest/layout'
 import { updatePlantBounds, findHoveredPlant } from './forest/interaction'
-import { drawPlant, drawDNA } from './forest/plants'
+import { renderPlant } from './forest/renderPlant'
 import { drawLoupe } from './forest/loupe'
 import { updateMotion } from './forest/motion'
-import { sceneLight, lightPalette } from './forest/daylight'
+import { sceneLight } from './forest/daylight'
 import { drawFireflies } from './forest/atmosphere'
 
 export function createForestSketch(tracks, container) {
@@ -85,28 +85,8 @@ export function createForestSketch(tracks, container) {
       const hovered = findHoveredPlant(plants, pointer)
       p.cursor(hovered ? 'pointer' : 'default')
 
-      for (const plant of plants) {
-        const { track, heightScale, bounds } = plant
-        const palette = lightPalette(p, plant.palette, light)
-        const active = plant === hovered || plant === selectedPlant
-        const bloomStep = Math.min(1, p.deltaTime / ANIMATION.bloom.duration)
-        plant.bloom = motionPreference.matches ? Number(active)
-          : Math.max(0, Math.min(1, (plant.bloom ?? 0) + (active ? bloomStep : -bloomStep)))
-        plant.reveal = motionPreference.matches ? Number(plant === selectedPlant)
-          : p.lerp(plant.reveal, plant === selectedPlant ? 1 : 0, ANIMATION.reveal.speed)
-        p.push()
-        p.translate(bounds.x, bounds.y)
-        // Shear around the root: the base stays still while the crown sways.
-        p.applyMatrix(1, 0, plant.sway, 1, 0, 0)
-        p.scale(bounds.scale * plant.growth, bounds.scale * heightScale * plant.growth)
-        p.translate(-PLANT.root.x, -PLANT.root.y)
-        const depthOpacity = ANIMATION.depth.farOpacity + plant.depth * (1 - ANIMATION.depth.farOpacity)
-        p.drawingContext.globalAlpha = depthOpacity * (1 - plant.reveal * ANIMATION.reveal.fadeAmount)
-        drawPlant(p, track.genre, palette, plant.bloom)
-        p.drawingContext.globalAlpha = 1
-        if (plant.reveal > ANIMATION.reveal.threshold) drawDNA(p, track, palette, plant.reveal)
-        p.pop()
-      }
+      const renderState = { light, hovered, selected: selectedPlant, reducedMotion: motionPreference.matches }
+      for (const plant of plants) renderPlant(p, plant, renderState)
       drawFireflies(p, light.hour, motionPreference.matches)
       if (selectedPlant) drawLoupe(p, selectedPlant)
     }

@@ -6,26 +6,28 @@ export function nightVisibility(hour) {
 
 export function drawFireflies(p, hour, reducedMotion) {
   const visibility = nightVisibility(hour)
-  if (visibility <= 0.01) return
   const settings = ANIMATION.fireflies
+  if (visibility <= settings.visibilityThreshold) return
+  const { spread, pulse, glow, core } = settings
   const time = reducedMotion ? 0 : p.millis() / 1000
   p.push()
   p.noStroke()
   for (let i = 0; i < settings.count; i++) {
     // Stable seeds: particles don't jump or regenerate on each frame.
-    const phase = i * 2.4
-    const x = (((i * 0.618) % 1) * p.width
+    const phase = i * spread.phase
+    const x = (((i * spread.x) % 1) * p.width
       + Math.sin(time * settings.speed + phase) * settings.drift + p.width) % p.width
-    const y = (((i * 0.754 + 0.2) % 1) * p.height
-      + Math.cos(time * settings.speed * 0.7 + phase) * settings.drift + p.height) % p.height
-    const pulse = reducedMotion ? 0.75 : 0.65 + Math.sin(time * 1.2 + phase) * 0.35
+    const y = (((i * spread.y + spread.yOffset) % 1) * p.height
+      + Math.cos(time * settings.speed * settings.verticalSpeedRatio + phase) * settings.drift + p.height) % p.height
+    const brightness = reducedMotion ? pulse.static
+      : pulse.baseline + Math.sin(time * pulse.speed + phase) * pulse.amplitude
     const color = p.color(COLORS.firefly)
-    color.setAlpha(25 * visibility * pulse)
+    color.setAlpha(glow.opacity * visibility * brightness)
     p.fill(color)
-    p.circle(x, y, settings.glowSize)
-    color.setAlpha(210 * visibility * pulse)
+    p.circle(x, y, glow.size)
+    color.setAlpha(core.opacity * visibility * brightness)
     p.fill(color)
-    p.circle(x, y, settings.coreSize)
+    p.circle(x, y, core.size)
   }
   p.pop()
 }
