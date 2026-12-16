@@ -18,7 +18,11 @@ async def server_error(request, error):
 # This decorator registers analyze() to handle POST requests to /analyze.
 @app.post("/analyze")
 def analyze(file: UploadFile):
-    """Upload a UTF-8, semicolon-separated CSV with Genre and Year columns."""
+    """Upload a UTF-8, semicolon-separated CSV with Name, Artist, Album, Genre, Year and Duration.
+
+    Track can replace Name. Duration and Time use seconds, Duration_ms uses milliseconds.
+    Size and Plays are optional.
+    """
     try:
         # file.file holds the uploaded bytes. TextIOWrapper decodes them for the CSV reader.
         with TextIOWrapper(file.file, encoding="utf-8-sig", newline="") as stream:

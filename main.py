@@ -1,5 +1,7 @@
 import argparse
 import csv
+from collections import Counter
+from math import isfinite
 from pathlib import Path
 
 
@@ -17,13 +19,52 @@ def load_tracks(path):
         return read_tracks(file)
 
 
+def optional_integer(row, column, line_number):
+    value = row[column].strip()
+    if not value:
+        return None
+    if not value.isascii() or not value.isdigit():
+        raise ValueError(f"Row {line_number}: {column} must be a non-negative integer.")
+    return int(value)
+
+
+def parse_year(value, line_number):
+    year = value.strip()
+    if not year:
+        return None
+    if len(year) != 4 or not year.isascii() or not year.isdigit() or year == "0000":
+        raise ValueError(f"Row {line_number}: year must be four digits or blank.")
+    return int(year)
+
+
+def duration_seconds(row, column, line_number):
+    try:
+        duration = float(row[column])
+    except ValueError:
+        raise ValueError(f"Row {line_number}: duration must be a number.") from None
+    if column == "Duration_ms":
+        duration /= 1000
+    if not isfinite(duration) or duration <= 0:
+        raise ValueError(f"Row {line_number}: duration must be finite and positive.")
+    return duration
+
+
 def read_tracks(file):
     # Both the CLI and the API supply an open text stream here.
     reader = csv.DictReader(file, delimiter=";", strict=True)
     if not reader.fieldnames:
         raise ValueError("The CSV is empty.")
-    # Set subtraction leaves only the required headers absent from the CSV.
-    missing = {"Genre", "Year"} - set(reader.fieldnames)
+    # Accept the sample's headers and Apple Music's Time column.
+    headers = set(reader.fieldnames)
+    name_column = "Name" if "Name" in headers else "Track"
+    duration_column = next(
+        (key for key in ("Duration", "Time", "Duration_ms") if key in headers), None
+    )
+    missing = {"Artist", "Album", "Genre", "Year"} - headers
+    if name_column not in headers:
+        missing.add("Name")
+    if duration_column is None:
+        missing.add("Duration")
     if missing:
         raise ValueError(f"Missing CSV columns: {', '.join(sorted(missing))}")
 
@@ -33,34 +74,51 @@ def read_tracks(file):
         # A blank cell is different: it arrives as an empty string.
         if None in row or None in row.values():
             raise ValueError(f"Row {line_number}: wrong number of columns.")
-        year = (row["Year"] or "").strip()
-        if year:
-            if not year.isascii() or not year.isdigit() or len(year) != 4 or int(year) == 0:
-                raise ValueError(f"Row {line_number}: year must be four digits or blank.")
-            row["Year"] = int(year)
-        else:
-            row["Year"] = None
-        rows.append(row)
+        name = row[name_column].strip()
+        artist = row["Artist"].strip()
+        if not name or not artist:
+            raise ValueError(f"Row {line_number}: name and artist cannot be blank.")
+        album = row["Album"].strip()
+        if not album:
+            raise ValueError(f"Row {line_number}: album cannot be blank.")
+
+        duration = duration_seconds(row, duration_column, line_number)
+        # Select fields explicitly so unrelated listening history stays out of the response.
+        track = {
+            "name": name,
+            "artist": artist,
+            "album": album,
+            "genre": row["Genre"].strip() or None,
+            "year": parse_year(row["Year"], line_number),
+            "duration": duration,
+        }
+        if "Size" in headers:
+            track["size_bytes"] = optional_integer(row, "Size", line_number)
+        if "Plays" in headers:
+            track["plays"] = optional_integer(row, "Plays", line_number)
+        rows.append(track)
     return rows
 
 
-def count_tracks_by_genre(rows):
-    counts = {}
+def count_tracks(rows):
+    # Counter starts each new key at zero.
+    genres = Counter()
+    decades = Counter()
+    combinations = Counter()
     for row in rows:
-        genre = (row["Genre"] or "").strip() or "Unknown"
-        # Start at zero the first time we encounter a genre.
-        counts[genre] = counts.get(genre, 0) + 1
-    return counts
+        genre = row["genre"]
+        year = row["year"]
+        genres[genre or "Unknown"] += 1
+        if year is None:
+            decades["Unknown"] += 1
+            continue
 
-
-def count_tracks_by_decade(rows):
-    counts = {}
-    for row in rows:
-        year = row["Year"]
-        # Floor division drops the last digit, so 1974 becomes 197, then 1970.
-        decade = f"{year // 10 * 10}s" if year is not None else "Unknown"
-        counts[decade] = counts.get(decade, 0) + 1
-    return counts
+        decade = year // 10 * 10
+        decades[f"{decade}s"] += 1
+        # Only complete pairs can contribute to the personalized conclusion.
+        if genre:
+            combinations[decade, genre] += 1
+    return genres, decades, combinations
 
 
 def distribution(counts, total):
@@ -79,17 +137,7 @@ def print_counts(title, items):
         print(f"{item['label']}: {count} {song_word} ({item['percentage']:.1f}%)")
 
 
-def playlist_conclusion(rows):
-    counts = {}
-    for row in rows:
-        genre = (row["Genre"] or "").strip()
-        year = row["Year"]
-        if not genre or year is None:
-            continue
-        # A tuple key counts genres and decades that actually occur together.
-        combination = (year // 10 * 10, genre)
-        counts[combination] = counts.get(combination, 0) + 1
-
+def playlist_conclusion(counts):
     if not counts:
         return "Your favorites are keeping their secrets—add genres and years to discover their vibe! 🎶"
 
@@ -109,17 +157,17 @@ def analyze_playlist(rows):
         raise ValueError("No songs to analyze.")
 
     total = len(rows)
-    genres = count_tracks_by_genre(rows)
-    decades = count_tracks_by_decade(rows)
+    genres, decades, combinations = count_tracks(rows)
     # Sort by descending count, then alphabetically for ties.
     ranked_genres = sorted(genres.items(), key=lambda item: (-item[1], item[0]))
     return {
         "total_songs": total,
-        "data": {
+        "tracks": rows,
+        "insights": {
             "genres": distribution(ranked_genres, total),
             "decades": distribution(sorted(decades.items()), total),
+            "conclusion": playlist_conclusion(combinations),
         },
-        "conclusion": playlist_conclusion(rows),
     }
 
 
@@ -143,10 +191,10 @@ def main():
         print("No songs to analyze.")
         return
 
-    result = analyze_playlist(rows)
-    print_counts("Genres", result["data"]["genres"])
-    print_counts("Release decades", result["data"]["decades"])
-    print(f"\n{result['conclusion']}")
+    insights = analyze_playlist(rows)["insights"]
+    print_counts("Genres", insights["genres"])
+    print_counts("Release decades", insights["decades"])
+    print(f"\n{insights['conclusion']}")
 
 
 # Start the CLI only when run directly. The API imports this module too.
