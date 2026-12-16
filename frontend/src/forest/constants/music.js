@@ -17,6 +17,11 @@ const clearing = { x: 0.60, y: 0.24, label: 'Other / unknown' }
 
 
 export const MUSIC = {
+  species: {
+    byGenre: { jazz: 'fern', 'bossa nova': 'bromeliad' },
+    fallback: 'flower',
+    labels: { fern: 'Fern', bromeliad: 'Bromeliad', flower: 'Flowering plant' },
+  },
   communities: { positions: communities, fallback: clearing },
   duration: { min: 90, max: 600, fallback: 270, minHeight: 0.45 },
 }

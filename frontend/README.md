@@ -115,9 +115,11 @@ The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Elec
 - src/forest/constants/music.js holds genre positions and duration mapping limits.
 - src/forest/constants/index.js exports these values from one import location.
 - src/forest/trackAppearance.js converts metadata into visual properties and shares genre helpers with the legend.
+- Genre-to-species rules live in `MUSIC.species`; the forest, lens and legend all use the same mapping.
 - src/forest/layout.js assigns plants to positions, calculating their visual properties once per layout.
 - src/forest/interaction.js calculates screen bounds and selects the hovered plant.
 - src/forest/plants.js draws the species and their fading DNA overlay.
+- src/forest/geometry.js shares fern and flowering-plant leaf geometry between the drawing and lens labels.
 - src/forest/loupe.js draws the magnifying lens and its readable metadata.
 - src/index.css preserves the botanical page styling.
 - src/styles/tokens.css defines CSS variables for colors, spacing, typography, borders and layers. Change `--forest-padding` here to update both page padding and canvas height.

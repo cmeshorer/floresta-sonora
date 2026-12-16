@@ -1,5 +1,6 @@
 import { COLORS, PLANT, LOUPE, ANIMATION } from './constants'
-import { normalizeGenre } from './trackAppearance'
+import { speciesForGenre } from './trackAppearance'
+import { fernLeaves, flowerLeaves } from './geometry'
 import { drawPlant } from './plants'
 
 export function drawLoupe(p, plant) {
@@ -30,7 +31,7 @@ export function drawLoupe(p, plant) {
 // Keep the species silhouette, but show complete values rather than repeated letters.
 function drawLetterPlant(p, track, palette, decade) {
   const context = p.drawingContext
-  const genre = normalizeGenre(track.genre)
+  const species = speciesForGenre(track.genre)
   const leafText = decade == null ? 'Unknown' : `${decade}s`
 
   p.push()
@@ -69,21 +70,17 @@ function drawLetterPlant(p, track, palette, decade) {
     context.fillStyle = palette.leaf
     context.fillText(leafText, (x - LOUPE.specimen.origin.x) * LOUPE.specimen.scale.x, (y - LOUPE.specimen.origin.y) * LOUPE.specimen.scale.y, width)
   }
-  if (genre === 'jazz') {
-    for (let level = 0; level < PLANT.fern.levels; level++) {
-      const length = PLANT.fern.leaf.length - level * PLANT.fern.leaf.taper
-      for (const side of [-1, 1]) {
-        leafLabel(PLANT.root.x + side * length * 0.58, PLANT.fern.baseY - level * PLANT.fern.levelGap - 10,
+  if (species === 'fern') {
+    for (const { length, side, y } of fernLeaves) {
+        leafLabel(PLANT.root.x + side * length * 0.58, y - 10,
           Math.max(28, length * 0.95))
-      }
     }
-  } else if (genre === 'bossa nova') {
+  } else if (species === 'bromeliad') {
     for (const offset of PLANT.bromeliad.offsets) {
       leafLabel(PLANT.root.x + offset * 0.8, 205 + Math.abs(offset) * 1.4, 48)
     }
   } else {
-    leafLabel(255, 310)
-    leafLabel(345, 250)
+    for (const leaf of flowerLeaves) leafLabel(leaf.x, leaf.y)
   }
 
   // A single complete phrase reads bottom-to-top along the stem.

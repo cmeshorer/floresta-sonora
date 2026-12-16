@@ -2,10 +2,10 @@ import { COLORS, MUSIC } from './constants'
 
 export const normalizeGenre = (genre) => (genre ?? '').trim().toLowerCase()
 
-export function speciesLabel(genre) {
-  const name = normalizeGenre(genre)
-  return name === 'jazz' ? 'Fern' : name === 'bossa nova' ? 'Bromeliad' : 'Flowering plant'
-}
+export const speciesForGenre = (genre) =>
+  MUSIC.species.byGenre[normalizeGenre(genre)] ?? MUSIC.species.fallback
+
+export const speciesLabel = (genre) => MUSIC.species.labels[speciesForGenre(genre)]
 
 export function trackAppearance(track) {
   const duration = Number.isFinite(track.duration) && track.duration > 0
