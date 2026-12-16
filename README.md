@@ -6,9 +6,13 @@ Explore the genres and release decades in a playlist of your favorite songs. The
 
 From the repository root, run the analysis with Python 3. The sample uses fictional data and the command-line tool needs no extra packages.
 
+[`backend/fake_data.csv`](backend/fake_data.csv) includes 20 unique songs across eight genres, from Jazz and Bossa Nova to Ambient and Electronic. It stays in the repository so you can explore without exporting a personal playlist.
+
 ```bash
 python3 backend/main.py
 ```
+
+To grow the sample forest, follow the [frontend setup](frontend/README.md#run-locally), then select the sample CSV in the upload screen. The current sketch draws 20 plants; genre, height and color mappings are planned next.
 
 ## Explore the project
 

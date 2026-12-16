@@ -89,6 +89,12 @@ npm run dev
 
 Open the URL Vite prints (usually http://localhost:5173) and select ../backend/fake_data.csv using the picker. Vite proxies /analyze to http://127.0.0.1:8000. Keep both servers running.
 
+### 🌱 Explore with the sample playlist
+
+The repository includes 20 unique fictional songs in [`backend/fake_data.csv`](../backend/fake_data.csv), so no personal music export is needed. Upload it through the file picker to grow 20 plants.
+
+The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Electronic, with release years spanning the 1950s–2020s. Shared artists and albums provide material for future clusters. Varied durations, sizes and play counts support the planned visual mappings; blank values and one zero play count provide examples for their defaults. These differences do not affect the current plant shapes yet.
+
 ## Understand the code
 
 - src/App.jsx stores the analyzed tracks and chooses which screen to render.

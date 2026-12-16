@@ -26,13 +26,15 @@ No additional packages are needed.
 
 ## 💾 Data
 
+[`fake_data.csv`](fake_data.csv) contains 20 unique fictional songs across eight genres, with release years from the 1950s to the 2020s. Shared artists and albums support clustering experiments. A few blank genre, year, size and play-count values, plus one zero play count, provide examples for the rainforest's planned visual defaults. Durations use seconds. The sample uses `Name` and `Duration` headers and has no listening timestamps or repeated songs.
+
 Use a UTF-8 CSV with **semicolons (`;`) as separators** and **one row per song**. Both the CLI and API require all six columns shown below.
 
 ```csv
 Name;Artist;Album;Genre;Year;Duration
 Clouds over Platform Nine;Juniper Transit Trio;Windows in Motion;Jazz;1974;274
 Paper Lantern Morning;Mira Willow;Letters from the Rooftop;Soul;1968;321
-Terrace after Rain;Saffron River Trio;Glasshouse Sketches;Jazz;1974;384
+Terrace after Rain;Saffron River Trio;Glasshouse Sketches;Jazz;1996;384
 ```
 
 - `Name`, `Artist` and `Album` must contain the song title, artist name and album title.
@@ -76,7 +78,7 @@ The API returns `200` with the playlist summary. Missing, empty or invalid CSVs 
 
 The API returns one entry per CSV row in `tracks`, in the original order. The summary and conclusion are grouped under `insights`.
 
-Example response for the three songs above
+Example response for the three songs above (the full sample returns 20 tracks)
 
 ```json
 {
@@ -84,7 +86,7 @@ Example response for the three songs above
   "tracks": [
     {"name": "Clouds over Platform Nine", "artist": "Juniper Transit Trio", "album": "Windows in Motion", "genre": "Jazz", "year": 1974, "duration": 274.0},
     {"name": "Paper Lantern Morning", "artist": "Mira Willow", "album": "Letters from the Rooftop", "genre": "Soul", "year": 1968, "duration": 321.0},
-    {"name": "Terrace after Rain", "artist": "Saffron River Trio", "album": "Glasshouse Sketches", "genre": "Jazz", "year": 1974, "duration": 384.0}
+    {"name": "Terrace after Rain", "artist": "Saffron River Trio", "album": "Glasshouse Sketches", "genre": "Jazz", "year": 1996, "duration": 384.0}
   ],
   "insights": {
     "genres": [
@@ -93,9 +95,10 @@ Example response for the three songs above
     ],
     "decades": [
       {"label": "1960s", "count": 1, "percentage": 33.3},
-      {"label": "1970s", "count": 2, "percentage": 66.7}
+      {"label": "1970s", "count": 1, "percentage": 33.3},
+      {"label": "1990s", "count": 1, "percentage": 33.3}
     ],
-    "conclusion": "You seem to adore 70s Jazz 🎷🎶"
+    "conclusion": "Your heart has room for a mix: 60s Soul 🩷, 70s Jazz 🎷, 90s Jazz 🎷 are tied for the top spot! 🎶"
   }
 }
 ```
