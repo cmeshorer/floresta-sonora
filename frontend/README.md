@@ -63,6 +63,10 @@ At rest, each plant looks like a botanical illustration. On hover, its flower op
 
 When the pointer leaves, the typography dissolves back into organic vegetation. The first experiment can reveal a short title or year along a single leaf. Later explorations could use text along curves, point sampling, shape masks or particles to fill more of the silhouette, with interpolation making the transition gentle.
 
+## 🌱 About this forest
+
+A collapsible “About this forest” panel displays your playlist’s musical conclusion, genre percentages and release-decade percentages. Open it to discover the musical patterns behind your forest.
+
 ## 🛠️ Implementation plan
 
 The frontend uses React for screens and upload state, CSS for styling, and p5.js instance mode for drawing. The sketch lives in `src/forestSketch.js`; React components host the canvas and manage interaction with the API.
