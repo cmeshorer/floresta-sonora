@@ -1,22 +1,13 @@
 # 🌿🎶 Floresta Sonora
 
-Explore the genres and release decades in a playlist of your favorite songs. The Python backend analyzes a CSV and returns a summary alongside individual tracks. The React and p5.js frontend uploads the CSV and draws one plant per song, the beginning of a musical Brazilian rainforest.
+𝑨𝒏 𝒊𝒏𝒕𝒆𝒓🌺𝒂𝒄𝒕𝒊𝒗𝒆 𝒎𝒖𝒔𝒊𝒄🌷𝒂𝒍 𝒓𝒂𝒊𝒏𝒇𝒐𝒓𝒆𝒔𝒕 𝒕𝒉𝒂𝒕 𝒕𝒓𝒂𝒏𝒔𝒇𝒐𝒓𝒎𝒔 𝒑𝒍𝒂𝒚🌱𝒍𝒊𝒔𝒕𝒔 𝒊𝒏𝒕𝒐 𝒃𝒐𝒕𝒂𝒏𝒊𝒄𝒂𝒍 𝒍𝒂𝒏𝒅🦋🌸𝒔𝒄𝒂𝒑𝒆𝒔 𝒕𝒉𝒓𝒐𝒖𝒈𝒉 𝒅𝒂𝒕𝒂 𝒗𝒊𝒔𝒖𝒂𝒍𝒊𝒛𝒂𝒕𝒊𝒐𝒏, 𝒄𝒓𝒆𝒂𝒕𝒊𝒗𝒆 𝒄𝒐𝒅𝒊𝒏𝒈, 𝒂𝒏𝒅 𝒈𝒆𝒏𝒆𝒓𝒂𝒕𝒊𝒗𝒆 𝒔𝒐𝒖🎶𝒏𝒅.
 
-## Try the sample
-
-From the repository root, run the analysis with Python 3. The sample uses fictional data and the command-line tool needs no extra packages.
-
-[`backend/fake_data.csv`](backend/fake_data.csv) includes 20 unique songs across eight genres, from Jazz and Bossa Nova to Ambient and Electronic. It stays in the repository so you can explore without exporting a personal playlist.
-
-```bash
-python3 backend/main.py
-```
-
-To grow the sample forest, follow the [frontend setup](frontend/README.md#run-locally), then select the sample CSV in the upload screen. The current sketch draws 20 plants, with eight botanical silhouettes selected by genre. Duration controls height and release decade sets leaf and flower colors.
+- The React frontend uploads your exported playlist CSV to the Python backend, which then analyzes and returns a summary alongside individual tracks
+- p5.js then draws one plant per song, revealing your musical rainforest
 
 ## Explore the project
 
-| Component | Status | Guide |
+| Stack | Status | Guide |
 |---|---|---|
 | 🐍 Python and FastAPI | Working CLI and CSV upload endpoint | [Backend setup, CSV format and API examples](backend/README.md) |
 | 🌿 React and p5.js | CSV upload and first forest visualization | [Floresta Sonora — Frontend](frontend/README.md) |
