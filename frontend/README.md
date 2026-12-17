@@ -1,10 +1,9 @@
-# 🌿🎶 Floresta Sonora
+# 🌿🎨 Floresta Sonora
 
-*A playlist grows into a Brazilian rainforest, one song at a time.*
+*Your music grows into a rainforest.*
 
-The forest unfolds across the pages of a botanical field journal. A long song rises above its neighbors. Two tracks from the same album grow side by side. As the pointer brushes past a flower, its petals open, the song title appears and a note rings out. 🌺
 
-**🌱 Status** — The React frontend uploads CSVs to the playlist API and draws one plant per track using p5.js: eight silhouettes selected by genre, including ferns, bromeliads, orchids, heliconias, anthuriums, feather grass, passionflowers and fallback wildflowers. Plants grow in loose genre communities, with duration-based heights and decade palettes. The sections below describe the broader artistic vision; setup instructions follow.
+The React frontend uploads CSVs to the playlist API and draws one plant per track using p5.js: eight silhouettes selected by genre, including ferns, bromeliads, orchids, heliconias, anthuriums, feather grass, passionflowers and fallback wildflowers. Plants grow in loose genre communities, with duration-based heights and decade palettes. The sections below describe the broader artistic vision; setup instructions follow.
 
 ## 🎨 Art direction
 
@@ -35,7 +34,7 @@ Songs without a release year take on neutral colors. Missing or unfamiliar genre
 
 ## 🗺️ Musical communities
 
-The forest groups related genres into neighboring clusters. Samba grows near Bossa Nova, Jazz near Bossa Nova and Soul, and Funk near Soul and Hip-Hop. Ambient grows beside Electronic and Experimental. These manually chosen relationships express an artistic interpretation, not a strict classification.
+The forest groups related genres into neighboring clusters. Samba grows near Bossa Nova, Jazz near Bossa Nova and Soul, and Funk near Soul and Hip-Hop. Ambient grows beside Electronic and Experimental.
 
 Staggered planting positions cover the whole canvas, including its edges. Edge plants are deliberately cropped at the sides, top and bottom, suggesting a forest that continues beyond the screen. Each genre chooses available positions nearest its preferred center, preserving loose relationships while filling the scene. The layout stays stable on redraw and adapts when the window resizes. Missing or unfamiliar genres use an “Other / unknown” center. The centered title floats above the plants without reserving a separate header area. Album clusters and swaying leaves remain future ideas. 🌬️
 
@@ -105,38 +104,10 @@ The repository includes 20 unique fictional songs in [`backend/fake_data.csv`](.
 
 The sample covers Jazz, Soul, Funk, Hip-Hop, Bossa Nova, Samba, Ambient and Electronic, with release years spanning the 1950s–2020s. Jazz grows as ferns, Bossa Nova as bromeliads, Soul as orchids, Funk and Samba as heliconias, Hip-Hop as anthuriums, Ambient as feather grass, and Electronic as passionflowers. Unmapped genres use wildflowers. Durations change plant height, and decades change their colors. Shared artists and albums provide material for future clusters. Size and play-count mappings remain planned; blank values and one zero play count provide examples for their defaults.
 
-## Understand the code
 
-- src/App.jsx stores the analyzed tracks and chooses which screen to render.
-- src/components/UploadScreen.jsx stores the selected file, manages loading and errors, and renders the upload form.
-- src/api/analyzePlaylist.js sends the CSV using FormData and fetch, then validates the response.
-- src/components/Rainforest.jsx displays the tracks and the restart button.
-- src/components/ForestCanvas.jsx creates and cleans up the p5 instance.
-- src/forestSketch.js coordinates p5 setup, resizing, drawing and pointer events.
-- src/forest/constants/colors.js holds the page, plant and decade palettes.
-- src/forest/constants/sizes.js holds canvas, plant, lens and text dimensions.
-- src/forest/constants/animation.js holds frame rate, reveal speed and opacity settings.
-- src/forest/constants/music.js holds genre positions and duration mapping limits.
-- src/forest/constants/index.js exports these values from one import location.
-- src/forest/trackAppearance.js converts metadata into visual properties and shares genre helpers with the legend.
-- Genre-to-species rules live in `MUSIC.species`; the forest, lens and legend all use the same mapping.
-- src/forest/layout.js assigns plants to positions, calculating their visual properties once per layout.
-- src/forest/interaction.js calculates screen bounds and selects the hovered plant.
-- src/forest/atmosphere.js handles nighttime fireflies, configured through `ANIMATION.fireflies`. Depth layers use `ANIMATION.depth`.
-- src/forest/motion.js calculates time-based growth and gentle wind; motion settings live in `ANIMATION.growth`, `ANIMATION.wind` and `ANIMATION.bloom`.
-- src/forest/plants.js selects species renderers and draws their fading DNA overlay.
-- src/forest/renderPlant.js animates each plant's bloom and reveal, applies its lighting and depth opacity, and draws it with growth and wind transforms.
-- src/forest/flowerSpecies.js contains the orchid, heliconia, anthurium, feather-grass and passionflower drawings.
-- src/forest/geometry.js shares fern and flowering-plant leaf geometry between the drawing and lens labels.
-- src/forest/loupe.js draws the magnifying lens and its readable metadata.
-- src/index.css preserves the botanical page styling.
-- src/styles/tokens.css defines CSS variables for colors, spacing, typography, borders and layers. Change `--forest-padding` here to update both page padding and canvas height.
 
-Canvas settings live in `src/forest/constants/`; DOM styles use CSS custom properties. Basic arithmetic values and individual drawing control points remain inline where they describe the geometry. The mobile breakpoint remains literal because CSS variables cannot be used in media-query conditions.
 
-JavaScript constants are grouped into nested objects by purpose: `COLORS.background.page`, `FOREST.layout.jitter`, `PLANT.fern.leaf.length`, `LOUPE.text.title.size`, `MUSIC.duration.max` and `ANIMATION.reveal.speed`. CSS variables remain flat, using descriptive names such as `--space-large` and `--forest-padding`.
 
-React owns the interface; p5 owns the canvas.
 The sketch recomputes layout and screen bounds when the canvas resizes. Each animation frame updates daylight and motion, selects a hover target, renders the plants and fireflies, and draws the selected plant's lens. The upload state remains in UploadScreen so the form stays easy to follow.
 
 ## Check the app
