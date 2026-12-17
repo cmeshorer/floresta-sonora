@@ -5,28 +5,46 @@ import { normalizeGenre, speciesLabel } from '../forest/trackAppearance'
 
 export default function Rainforest({ tracks, insights, onRestart }) {
   const heading = useRef(null)
+  const guides = useRef(null)
   const genres = [...new Set(tracks.map((track) =>
     normalizeGenre(track.genre) || 'unknown'))].sort()
   useEffect(() => { heading.current.focus() }, [])
+  useEffect(() => {
+    function closeOutsideMenus(event) {
+      for (const menu of guides.current.querySelectorAll('details[open]')) {
+        if (!menu.contains(event.target)) {
+          menu.open = false
+          // Consume canvas clicks used to dismiss a menu before p5 handles them.
+          if (event.target.closest('.forest-canvas')) event.preventDefault()
+        }
+      }
+    }
+    document.addEventListener('click', closeOutsideMenus, true)
+    return () => document.removeEventListener('click', closeOutsideMenus, true)
+  }, [])
   return <section className="forest-scene" aria-labelledby="forest-title">
     <div className="forest-stage">
     <ForestCanvas tracks={tracks} />
     <footer className="forest-controls">
-    <div className="forest-guides">
-    <ForestSummary insights={insights} />
-    <details><summary>Songs in this forest</summary>
-      <ul>{tracks.map((track, index) => <li key={index}>{track.name} — {track.artist}</li>)}</ul>
-    </details>
+    <button className="forest-restart" type="button" onClick={onRestart}>Restart</button>
+    <div className="forest-guides" ref={guides}>
     <details className="genre-legend">
-      <summary>Genre legend</summary>
+      <summary>Legend</summary>
+      <div className="forest-menu-panel">
       <ul>{genres.map((genre) => <li key={genre}>
         <span className="genre-name">{genre}</span>
         <span>{speciesLabel(genre)}</span>
       </li>)}</ul>
       <p>Leaf and flower colors represent release decades.</p>
+      </div>
+    </details>
+    <ForestSummary insights={insights} />
+    <details><summary>Songs</summary>
+      <div className="forest-menu-panel">
+      <ul>{tracks.map((track, index) => <li key={index}>{track.name} — {track.artist}</li>)}</ul>
+      </div>
     </details>
     </div>
-    <button type="button" onClick={onRestart}>Choose another playlist</button>
     </footer>
     </div>
     <header className="forest-heading">

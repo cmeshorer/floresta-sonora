@@ -36,6 +36,7 @@
   --opacity-disabled: 0.6;
   --content-width: 600px;
   --legend-width: 240px;
+  --forest-menu-width: 340px;
   --list-max-height: 28vh;
   --title-size: clamp(2rem, 7vw, 3rem);
   --forest-title-size: clamp(1.2rem, 2vw, 1.5rem);

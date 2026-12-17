@@ -1,7 +1,7 @@
 export default function ForestSummary({ insights }) {
   return <details className="forest-summary">
-    <summary>About this forest</summary>
-    <div className="forest-summary-content">
+    <summary>DNA</summary>
+    <div className="forest-menu-panel forest-summary-content">
       {!insights ? <p>No summary is available for this playlist.</p> : <>
         <p>{insights.conclusion}</p>
         {[

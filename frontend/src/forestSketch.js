@@ -38,11 +38,13 @@ export function createForestSketch(tracks, container) {
       canvas.elt.addEventListener('pointermove', (event) => { pointer = pointerPosition(event) })
       canvas.elt.addEventListener('pointerleave', () => { pointer = null })
       function handleClick(event) {
+        if (event.defaultPrevented) return
         if (selectedPlant) {
           selectedPlant = null
           return
         }
         if (event.target !== canvas.elt) return
+        if (scene?.querySelector('.forest-guides details[open]')) return
         canvas.elt.focus({ preventScroll: true })
         updateMotion(plants, p.millis(), motionPreference.matches)
         selectedPlant = findHoveredPlant(plants, pointerPosition(event))
@@ -79,6 +81,10 @@ export function createForestSketch(tracks, container) {
         scene.style.setProperty('--color-ink', light.ink.toString())
         scene.style.setProperty('--color-muted', light.ink.toString())
         scene.style.setProperty('--color-control-border', light.tint.toString())
+        scene.style.setProperty('--forest-menu-background', light.sky.toString())
+        scene.style.setProperty('--forest-menu-text', light.ink.toString())
+        scene.style.setProperty('--forest-menu-border', light.ink.toString())
+        scene.style.colorScheme = light.hour < 6 || light.hour >= 18 ? 'dark' : 'light'
         lastUiUpdate = p.millis()
       }
       updateMotion(plants, p.millis(), motionPreference.matches)
