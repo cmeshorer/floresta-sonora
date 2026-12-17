@@ -1,6 +1,6 @@
-export default function ForestSummary({ insights }) {
+export default function ForestSummary({ insights, onPlaySound }) {
   return <details className="forest-summary">
-    <summary>DNA</summary>
+    <summary onClick={onPlaySound}>DNA</summary>
     <div className="forest-menu-panel forest-summary-content">
       {!insights ? <p>No summary is available for this playlist.</p> : <>
         <p>{insights.conclusion}</p>

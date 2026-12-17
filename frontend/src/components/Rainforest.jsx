@@ -3,7 +3,7 @@ import ForestCanvas from './ForestCanvas'
 import ForestSummary from './ForestSummary'
 import { normalizeGenre, speciesLabel } from '../forest/trackAppearance'
 
-export default function Rainforest({ tracks, insights, onRestart }) {
+export default function Rainforest({ tracks, insights, onRestart, playButtonSound }) {
   const heading = useRef(null)
   const guides = useRef(null)
   const genres = [...new Set(tracks.map((track) =>
@@ -29,7 +29,7 @@ export default function Rainforest({ tracks, insights, onRestart }) {
     <button className="forest-restart" type="button" onClick={onRestart}>Restart</button>
     <div className="forest-guides" ref={guides}>
     <details className="genre-legend">
-      <summary>Legend</summary>
+      <summary onClick={() => playButtonSound('legend')}>Legend</summary>
       <div className="forest-menu-panel">
       <ul>{genres.map((genre) => <li key={genre}>
         <span className="genre-name">{genre}</span>
@@ -38,8 +38,8 @@ export default function Rainforest({ tracks, insights, onRestart }) {
       <p>Leaf and flower colors represent release decades.</p>
       </div>
     </details>
-    <ForestSummary insights={insights} />
-    <details><summary>Songs</summary>
+    <ForestSummary insights={insights} onPlaySound={() => playButtonSound('dna')} />
+    <details><summary onClick={() => playButtonSound('songs')}>Songs</summary>
       <div className="forest-menu-panel">
       <ul>{tracks.map((track, index) => <li key={index}>{track.name} — {track.artist}</li>)}</ul>
       </div>
