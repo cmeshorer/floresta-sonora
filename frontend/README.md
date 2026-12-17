@@ -40,7 +40,7 @@ Staggered planting positions cover the whole canvas, including its edges. Edge p
 
 ## ☀️ From daylight to fireflies 🌙
 
-**Implemented:** a full 24-hour cycle lasts two real minutes and starts at 9 a.m., giving visitors more daylight before night falls. After 15 seconds it reaches noon, after 45 seconds dusk, after 75 seconds midnight, after 105 seconds dawn, and after 120 seconds 9 a.m. again.
+**Implemented:** a full 24-hour cycle lasts five real minutes and starts at 11 a.m., close to the neutral daytime palette. After 12.5 seconds it reaches noon, after 87.5 seconds dusk, after 162.5 seconds midnight, after 237.5 seconds dawn, and after 300 seconds 11 a.m. again.
 
 The canvas background, foliage and flowers gradually shift between warm daylight, rose-colored twilight and indigo night. Floating text and controls change colors to stay readable. The cycle runs without an on-screen clock. Decade palettes remain the underlying plant colors; the lens keeps its paper background for reading.
 

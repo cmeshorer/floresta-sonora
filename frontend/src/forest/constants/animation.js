@@ -9,7 +9,7 @@ export const ANIMATION = {
     glow: { size: 14, opacity: 25 },
     core: { size: 3, opacity: 210 },
   },
-  daylight: { cycleMs: 120000, startHour: 9, uiIntervalMs: 100 },
+  daylight: { cycleMs: 300000, startHour: 11, uiIntervalMs: 100 },
   growth: { duration: 2400, stagger: 1400 },
   wind: {
     amplitude: 0.09, speed: 0.8, detail: 0.02, phaseSpread: 8,
