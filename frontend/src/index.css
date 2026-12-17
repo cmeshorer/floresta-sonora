@@ -115,6 +115,8 @@ body:has(.forest-page) { padding: var(--forest-padding-vertical) var(--forest-pa
   font-size: var(--text-small);
 }
 .forest-controls summary { cursor: pointer; }
+.forest-controls .forest-sound { color: var(--color-sound-off); display: inline-flex; align-items: center; justify-content: center; }
+.forest-controls .forest-sound[aria-pressed="true"] { color: var(--color-sound-on); }
 .forest-controls .forest-restart {
   background: var(--forest-menu-text, var(--color-ink));
   color: var(--forest-menu-background, var(--color-paper));

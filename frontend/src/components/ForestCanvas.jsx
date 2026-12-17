@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react'
 import p5 from 'p5'
 import { createForestSketch } from '../forestSketch'
 
-export default function ForestCanvas({ tracks }) {
+export default function ForestCanvas({ tracks, onPlantHover }) {
   const container = useRef(null)
   useEffect(() => {
-    const instance = new p5(createForestSketch(tracks, container.current), container.current)
+    const instance = new p5(createForestSketch(tracks, container.current, onPlantHover), container.current)
     const observer = new ResizeObserver(() => instance.windowResized?.())
     observer.observe(container.current)
     // Cleanup prevents duplicate canvases under React StrictMode.
@@ -13,6 +13,6 @@ export default function ForestCanvas({ tracks }) {
       observer.disconnect()
       instance.remove()
     }
-  }, [tracks])
+  }, [tracks, onPlantHover])
   return <div className="forest-canvas" ref={container} />
 }

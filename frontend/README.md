@@ -65,6 +65,8 @@ When the pointer leaves, the typography dissolves back into organic vegetation. 
 
 ## 🌱 DNA
 
+**Plant sounds:** click the red muted-speaker icon to enable gentle hover notes; it turns green when enabled. Moving onto a plant plays a soft sine tone from a C-major pentatonic palette, with a slow fade. Each song keeps the same note; rapid triggers are limited and notes can overlap. Open menus and the lens pause hover triggering. Click the green speaker icon to disable plant sounds. Button chords remain separate, and Restart resets plant sound to off.
+
 A collapsible “DNA” panel displays your playlist’s musical conclusion, genre percentages and release-decade percentages. Open it to discover the musical patterns behind your forest. “Songs” lists the tracks, and “Legend” explains the genre-to-plant mapping.
 
 ## 🛠️ Implementation plan

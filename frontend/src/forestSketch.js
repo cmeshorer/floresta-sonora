@@ -7,10 +7,11 @@ import { updateMotion } from './forest/motion'
 import { sceneLight } from './forest/daylight'
 import { drawFireflies } from './forest/atmosphere'
 
-export function createForestSketch(tracks, container) {
+export function createForestSketch(tracks, container, onPlantHover) {
   let plants = []
   let pointer = null
   let selectedPlant = null
+  let lastSoundPlant = null
   let lastUiUpdate = -Infinity
   const scene = container.closest('.forest-scene')
   const previousBackground = document.body.style.getPropertyValue('--forest-background')
@@ -35,8 +36,14 @@ export function createForestSketch(tracks, container) {
           y: (event.clientY - bounds.top) * p.height / bounds.height,
         }
       }
-      canvas.elt.addEventListener('pointermove', (event) => { pointer = pointerPosition(event) })
-      canvas.elt.addEventListener('pointerleave', () => { pointer = null })
+      canvas.elt.addEventListener('pointermove', (event) => {
+        pointer = pointerPosition(event)
+        const hovered = selectedPlant || scene?.querySelector('.forest-guides details[open]')
+          ? null : findHoveredPlant(plants, pointer)
+        if (hovered && hovered !== lastSoundPlant) onPlantHover?.(hovered.track)
+        lastSoundPlant = hovered
+      })
+      canvas.elt.addEventListener('pointerleave', () => { pointer = null; lastSoundPlant = null })
       function handleClick(event) {
         if (event.defaultPrevented) return
         if (selectedPlant) {
@@ -67,6 +74,7 @@ export function createForestSketch(tracks, container) {
 
     p.windowResized = () => {
       pointer = null
+      lastSoundPlant = null
       p.resizeCanvas(container.clientWidth, container.clientHeight, true)
       layout()
     }
