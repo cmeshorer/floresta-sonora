@@ -17,8 +17,8 @@ export default function UploadScreen({ onSuccess }) {
     setError('')
 
     try {
-      const tracks = await analyzePlaylist(file)
-      onSuccess(tracks)
+      const analysis = await analyzePlaylist(file)
+      onSuccess(analysis)
     } catch (failure) {
       setError(failure instanceof TypeError
         ? 'Could not reach the server. Check that FastAPI is running.'

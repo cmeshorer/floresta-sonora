@@ -14,5 +14,5 @@ export async function analyzePlaylist(file) {
   if (!Array.isArray(result?.tracks) || !result.tracks.length) {
     throw new Error('The server returned no tracks. Please try another CSV.')
   }
-  return result.tracks
+  return { tracks: result.tracks, insights: result.insights }
 }

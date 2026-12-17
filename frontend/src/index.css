@@ -121,12 +121,17 @@ body:has(.forest-page) { padding: var(--forest-padding); }
   font-size: var(--text-small);
 }
 .forest-controls summary { cursor: pointer; }
-.forest-guides { display: flex; align-items: flex-end; gap: var(--space-compact); min-width: 0; }
+.forest-guides { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-compact); min-width: 0; }
 .genre-legend ul { list-style: none; padding: 0; }
 .genre-legend li { display: flex; justify-content: space-between; gap: var(--space-roomy); }
 .genre-name { text-transform: capitalize; }
 .genre-legend p { max-width: var(--legend-width); color: var(--color-muted); line-height: var(--line-height); }
 .forest-controls ul { max-height: var(--list-max-height); overflow-y: auto; padding-left: var(--space-roomy); }
+.forest-summary { min-width: 0; }
+.forest-summary-content { max-width: var(--legend-width); max-height: var(--list-max-height); overflow-y: auto; line-height: var(--line-height); }
+.forest-summary h2 { font-size: var(--text-body-small); font-weight: bold; }
+.forest-summary ul { list-style: none; padding: 0; max-height: none; overflow: visible; }
+.forest-summary li { display: flex; justify-content: space-between; gap: var(--space-roomy); }
 @media (max-width: 600px) {
   .forest-heading { top: var(--space-roomy); }
   .forest-controls { left: var(--space-small); right: var(--space-small); bottom: var(--space-small); gap: var(--space-extra-small); }

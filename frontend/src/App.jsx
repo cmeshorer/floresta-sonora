@@ -3,13 +3,13 @@ import UploadScreen from './components/UploadScreen'
 import Rainforest from './components/Rainforest'
 
 export default function App() {
-  const [tracks, setTracks] = useState(null)
-  return <main className={tracks ? 'forest-page' : 'welcome-page'}>
-    {!tracks && <header>
+  const [analysis, setAnalysis] = useState(null)
+  return <main className={analysis ? 'forest-page' : 'welcome-page'}>
+    {!analysis && <header>
     <p className="eyebrow">A musical field journal</p>
     <h1>Floresta Sonora</h1>
     </header>}
-    {tracks ? <Rainforest tracks={tracks} onRestart={() => setTracks(null)} />
-      : <UploadScreen onSuccess={setTracks} />}
+    {analysis ? <Rainforest tracks={analysis.tracks} insights={analysis.insights} onRestart={() => setAnalysis(null)} />
+      : <UploadScreen onSuccess={setAnalysis} />}
   </main>
 }

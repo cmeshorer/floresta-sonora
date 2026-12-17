@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import ForestCanvas from './ForestCanvas'
+import ForestSummary from './ForestSummary'
 import { normalizeGenre, speciesLabel } from '../forest/trackAppearance'
 
-export default function Rainforest({ tracks, onRestart }) {
+export default function Rainforest({ tracks, insights, onRestart }) {
   const heading = useRef(null)
   const genres = [...new Set(tracks.map((track) =>
     normalizeGenre(track.genre) || 'unknown'))].sort()
@@ -16,6 +17,7 @@ export default function Rainforest({ tracks, onRestart }) {
     <ForestCanvas tracks={tracks} />
     <footer className="forest-controls">
     <div className="forest-guides">
+    <ForestSummary insights={insights} />
     <details><summary>Songs in this forest</summary>
       <ul>{tracks.map((track, index) => <li key={index}>{track.name} — {track.artist}</li>)}</ul>
     </details>
