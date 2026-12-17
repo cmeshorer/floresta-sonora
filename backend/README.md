@@ -1,10 +1,6 @@
-# 🌿🎶 Floresta Sonora — Backend
+# 🌿⚙️ Backend
 
-A small Python project that analyzes your favorite songs. Provide a playlist to explore which genres and release decades are most represented.
-
-## 🔄 Current status
-
-The Python script prints the number and percentage of songs in each genre and release decade. Genres are sorted by song count and decades chronologically. Missing genres or years appear as `Unknown` and are included in the percentage totals.
+A small Python project that analyzes your favorite songs. Provide CSV export of your playlist to explore which genres and release decades are most represented. The Python script prints the number and percentage of songs in each genre and release decade. Genres are sorted by song count and decades chronologically. Missing genres or years appear as `Unknown` and are included in the percentage totals.
 
 ## ▶️ Run
 
@@ -26,7 +22,7 @@ No additional packages are needed.
 
 ## 💾 Data
 
-[`fake_data.csv`](fake_data.csv) contains 20 unique fictional songs across eight genres, with release years from the 1950s to the 2020s. Shared artists and albums support clustering experiments. A few blank genre, year, size and play-count values, plus one zero play count, provide examples for the rainforest's planned visual defaults. Durations use seconds. The sample uses `Name` and `Duration` headers and has no listening timestamps or repeated songs.
+[`fake_data.csv`](fake_data.csv) contains 20 unique fictional songs across eight genres, with release years from the 1950s to the 2020s. Shared artists and albums support clustering experiments. A few blank genre, year, size and play-count values, plus one zero play count, provide examples for the rainforest's visual defaults. Durations use seconds. The sample uses `Name` and `Duration` headers and has no listening timestamps or repeated songs.
 
 Use a UTF-8 CSV with **semicolons (`;`) as separators** and **one row per song**. Both the CLI and API require all six columns shown below.
 
@@ -37,14 +33,14 @@ Paper Lantern Morning;Mira Willow;Letters from the Rooftop;Soul;1968;321
 Terrace after Rain;Saffron River Trio;Glasshouse Sketches;Jazz;1996;384
 ```
 
-- `Name`, `Artist` and `Album` must contain the song title, artist name and album title.
-- `Genre` accepts any label. Surrounding whitespace is trimmed.
-- `Year` is the four-digit release year.
-- `Duration` is a positive number of seconds. Use a decimal point for fractional seconds.
+- `Name`, `Artist` and `Album` must contain the song title, artist name and album title
+- `Genre` accepts any label (surrounding whitespace is trimmed)
+- `Year` is the four-digit release year
+- `Duration` is a positive number of seconds (use a decimal point for fractional seconds)
 
 The reader also accepts `Track` for `Name`, Apple Music's `Time` in seconds, and `Duration_ms` in milliseconds. It converts milliseconds to seconds. Blank `Genre` or `Year` cells appear as `null` in tracks and `Unknown` in summaries.
 
-**`Size` and `Plays` are optional but recommended for a richer visualization.** In the planned rainforest, file size could determine leaf width and play count could determine how many flowers bloom.
+**`Size` and `Plays` are optional but recommended for a richer visualization.** In the  rainforest, file size could determine leaf width and play count could determine how many flowers bloom.
 
 | CSV column | JSON field | Expected value |
 |---|---|---|
