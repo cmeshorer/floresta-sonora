@@ -20,7 +20,7 @@ export const COLORS = {
     dusk: { sky: '#b98385', ink: '#30283f', tint: '#b68cae', strength: 0.32 },
   },
   background: { page: '#f5f0e5', lens: '#fcf8ed' },
-  text: { primary: '#314d40' },
+  text: { primary: '#314d40', secondary: '#858585' },
   plant: { stem: '#476b50', flowerCenter: '#c49b50' },
   shadow: { lens: '#243e3740' },
   palettes: { decades: decadePalettes, fallback: neutralPalette },

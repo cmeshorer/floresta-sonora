@@ -9,11 +9,7 @@ export default function Rainforest({ tracks, insights, onRestart }) {
     normalizeGenre(track.genre) || 'unknown'))].sort()
   useEffect(() => { heading.current.focus() }, [])
   return <section className="forest-scene" aria-labelledby="forest-title">
-    <header className="forest-heading">
-      <p className="eyebrow">Your musical sanctuary</p>
-      <h1 id="forest-title" ref={heading} tabIndex={-1}>Floresta Sonora</h1>
-      <p>{tracks.length} songs have taken root.</p>
-    </header>
+    <div className="forest-stage">
     <ForestCanvas tracks={tracks} />
     <footer className="forest-controls">
     <div className="forest-guides">
@@ -32,5 +28,11 @@ export default function Rainforest({ tracks, insights, onRestart }) {
     </div>
     <button type="button" onClick={onRestart}>Choose another playlist</button>
     </footer>
+    </div>
+    <header className="forest-heading">
+      <p className="eyebrow">Your musical sanctuary</p>
+      <h1 id="forest-title" ref={heading} tabIndex={-1}>Floresta Sonora</h1>
+      <p>{tracks.length} songs have taken root.</p>
+    </header>
   </section>
 }

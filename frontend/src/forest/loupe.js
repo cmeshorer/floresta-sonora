@@ -1,7 +1,5 @@
 import { COLORS, PLANT, LOUPE, ANIMATION } from './constants'
-import { speciesForGenre } from './trackAppearance'
-import { fernLeaves, flowerLeaves } from './geometry'
-import { drawPlant } from './plants'
+import { drawMetadataPlant } from './letterPlant'
 
 export function drawLoupe(p, plant) {
   const track = plant.track
@@ -30,18 +28,9 @@ export function drawLoupe(p, plant) {
   p.pop()
 }
 
-// Keep the species silhouette, but show complete values rather than repeated letters.
+// Keep readable headings above the plant formed from metadata characters.
 function drawLetterPlant(p, track, palette, decade) {
   const context = p.drawingContext
-  const species = speciesForGenre(track.genre)
-  const leafText = decade == null ? 'Unknown' : `${decade}s`
-
-  p.push()
-  p.scale(LOUPE.specimen.scale.x, LOUPE.specimen.scale.y)
-  p.translate(-LOUPE.specimen.origin.x, -LOUPE.specimen.origin.y)
-  context.globalAlpha = ANIMATION.lens.specimenOpacity
-  drawPlant(p, track.genre, palette)
-  p.pop()
 
   context.save()
   context.globalAlpha = 1
@@ -67,38 +56,12 @@ function drawLetterPlant(p, track, palette, decade) {
   context.fillStyle = COLORS.text.primary
   lines.forEach((line, i) => context.fillText(line.trim(), 0, LOUPE.text.title.y + i * (fontSize + LOUPE.text.title.lineGap)))
 
-  function leafLabel(x, y, width = LOUPE.text.leaf.width) {
-    context.font = LOUPE.text.leaf.font
-    context.fillStyle = palette.leaf
-    context.fillText(leafText, (x - LOUPE.specimen.origin.x) * LOUPE.specimen.scale.x, (y - LOUPE.specimen.origin.y) * LOUPE.specimen.scale.y, width)
-  }
-  if (species === 'fern') {
-    for (const { length, side, y } of fernLeaves) {
-        leafLabel(PLANT.root.x + side * length * 0.58, y - 10,
-          Math.max(28, length * 0.95))
-    }
-  } else if (species === 'bromeliad') {
-    for (const offset of PLANT.bromeliad.offsets) {
-      leafLabel(PLANT.root.x + offset * 0.8, 205 + Math.abs(offset) * 1.4, 48)
-    }
-  } else if (species === 'grass') {
-    leafLabel(248, 265, 50)
-    leafLabel(352, 265, 50)
-  } else {
-    for (const leaf of flowerLeaves) leafLabel(leaf.x, leaf.y)
-  }
+  const artistY = LOUPE.text.title.y
+    + (lines.length - 1) * (fontSize + LOUPE.text.title.lineGap) + LOUPE.text.artist.gap
+  context.font = LOUPE.text.artist.font
+  context.fillStyle = COLORS.text.secondary
+  context.fillText(track.artist || 'Unknown artist', 0, artistY, LOUPE.text.artist.width)
 
-  // A single complete phrase reads bottom-to-top along the stem.
-  context.save()
-  context.translate(0, LOUPE.text.duration.y)
-  context.rotate(-Math.PI / 2)
-  context.font = LOUPE.text.duration.font
-  const durationText = track.duration == null ? 'Duration unknown' : `${track.duration} seconds`
-  const width = Math.min(LOUPE.text.duration.box.maxWidth, context.measureText(durationText).width + LOUPE.text.duration.box.padding)
-  context.fillStyle = COLORS.background.lens
-  context.fillRect(-width / 2, -LOUPE.text.duration.box.halfHeight, width, LOUPE.text.duration.box.height)
-  context.fillStyle = COLORS.plant.stem
-  context.fillText(durationText, 0, 0, LOUPE.text.duration.textWidth)
-  context.restore()
+  drawMetadataPlant(context, track, palette, decade, artistY + LOUPE.text.plant.headingGap)
   context.restore()
 }

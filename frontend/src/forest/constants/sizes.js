@@ -22,7 +22,9 @@ export const LOUPE = {
   shadow: { blur: 35 },
   specimen: { scale: { x: 1.35, y: 0.88 }, origin: { x: 300, y: 245 } },
   text: {
-    title: { size: 23, minSize: 10, maxLines: 3, width: 290, y: -180, lineGap: 2 },
+    title: { size: 18, minSize: 10, maxLines: 3, width: 230, y: -165, lineGap: 2 },
+    artist: { font: '14px Georgia', width: 230, gap: 20 },
+    plant: { font: 'bold 12px monospace', spacing: 15, widthScale: 1.5, sourceTop: 110, bottom: 170, headingGap: 25, flowerLetters: 28 },
     leaf: { font: 'bold 15px monospace', width: 64 },
     duration: {
       font: 'bold 17px monospace', y: 90, textWidth: 154,

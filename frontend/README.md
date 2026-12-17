@@ -9,7 +9,7 @@ The React frontend uploads CSVs to the playlist API and draws one plant per trac
 
 **Depth and atmosphere:** plants occupy three depth layers. Distant plants are smaller and more transparent; foreground plants stay larger and clearer. Fireflies gradually appear after dusk, drift and glow at night, then fade at dawn. Reduced-motion mode disables particle movement/pulsing while keeping static nighttime lights. These are 2D depth effects, not 3D geometry.
 
-The forest fills the entire viewport with no outer frame or reserved header space. Plants extend from near the top edge to the bottom, behind the floating title and controls. A collapsible genre legend sits beside “Songs in this forest,” identifying each genre's plant silhouette; colors represent decades. Genre preferences guide placement without circular boundaries or ground shading. The canvas resizes with the browser, including on small screens.
+The forest fills most of the viewport, with the title, “Your musical sanctuary” and song count in a dedicated area below the canvas so they do not cover the plants. Controls float along the bottom of the forest. A collapsible genre legend sits beside “Songs in this forest,” identifying each genre's plant silhouette; colors represent decades. Genre preferences guide placement without circular boundaries or ground shading. The canvas resizes with its available space, including on small screens.
 
 Fine leaf veins and translucent layers of emerald, ochre and dusty pink give the forest the quiet warmth of a hand-painted botanical illustration on paper. Stems bend slightly and neighboring leaves overlap. Song labels stay hidden until a visitor explores a plant.
 
@@ -36,7 +36,7 @@ Songs without a release year take on neutral colors. Missing or unfamiliar genre
 
 The forest groups related genres into neighboring clusters. Samba grows near Bossa Nova, Jazz near Bossa Nova and Soul, and Funk near Soul and Hip-Hop. Ambient grows beside Electronic and Experimental.
 
-Staggered planting positions cover the whole canvas, including its edges. Edge plants are deliberately cropped at the sides, top and bottom, suggesting a forest that continues beyond the screen. Each genre chooses available positions nearest its preferred center, preserving loose relationships while filling the scene. The layout stays stable on redraw and adapts when the window resizes. Missing or unfamiliar genres use an “Other / unknown” center. The centered title floats above the plants without reserving a separate header area. Album clusters and swaying leaves remain future ideas. 🌬️
+Staggered planting positions cover the whole canvas, including its edges. Each genre chooses available positions nearest its preferred center, preserving loose relationships while filling the scene. The layout stays stable on redraw and adapts when the canvas resizes. Missing or unfamiliar genres use an “Other / unknown” center. The centered title sits below the plants in its own space. Album clusters remain a future idea. 🌬️
 
 ## ☀️ From daylight to fireflies 🌙
 
@@ -57,7 +57,7 @@ Cycle timing lives in `ANIMATION.daylight`; the four lighting palettes live in `
 
 ## 🧬 Musical DNA
 
-**Current prototype:** click or tap a plant to reveal a circular lens with a pale version of its species silhouette. The complete song title appears above it, each leaf carries one release-decade label in its leaf color, and a single duration phrase reads vertically along the stem. This replaces repeated characters with readable values. The lens stays within the canvas and scales down on smaller screens. Click anywhere on the page to close the lens, or press Escape while the canvas is focused. A subsequent click on a plant opens its lens. Sound remains a future experiment.
+**Current prototype:** click or tap a plant to reveal a circular lens containing a plant made of metadata characters. Duration in `m:ss` traces the stem, release-decade characters trace the leaves in their original color, and song and artist letters form the flower. Ferns and bromeliads retain their distinct leaf arrangements; other species use a simplified flowering silhouette. The song title and artist remain readable above the plant. The lens stays within the canvas and scales down on smaller screens. Click anywhere on the page to close the lens, or press Escape while the canvas is focused. A subsequent click on a plant opens its lens. Sound remains a future experiment.
 
 At rest, each plant looks like a botanical illustration. On hover, its flower opens and its leaves, veins or silhouette gradually reveal letters, numbers and symbols drawn from the song's metadata. The plant keeps its recognizable shape and color while revealing the music that created it. A note accompanies the transformation once audio is enabled. 🌿🎵
 

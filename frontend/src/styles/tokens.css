@@ -20,6 +20,8 @@
   --space-huge: 32px;
   --space-extra-huge: 40px;
   --forest-padding: 50px;
+  --forest-padding-vertical: 8px;
+  --forest-min-height: 240px;
   --control-padding-x: 18px;
   --radius-small: 6px;
   --font-serif: Georgia, serif;
@@ -36,7 +38,8 @@
   --legend-width: 240px;
   --list-max-height: 28vh;
   --title-size: clamp(2rem, 7vw, 3rem);
-  --forest-title-size: clamp(2rem, 4vw, 3.8rem);
+  --forest-title-size: clamp(1.2rem, 2vw, 1.5rem);
+  --forest-tagline-size: 0.65rem;
   --border-thin: 1px;
   --border-medium: 2px;
   --border-strong: 3px;
