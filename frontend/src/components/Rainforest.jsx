@@ -5,7 +5,7 @@ import { usePlantSounds } from '../audio/usePlantSounds'
 import { normalizeGenre, speciesLabel } from '../forest/trackAppearance'
 
 export default function Rainforest({ tracks, insights, onRestart, playButtonSound }) {
-  const { enabled, toggleSound, playPlant, error } = usePlantSounds()
+  const { enabled, toggleSound, playPlant, playLens, error, loadingNight } = usePlantSounds()
   const heading = useRef(null)
   const guides = useRef(null)
   const genres = [...new Set(tracks.map((track) =>
@@ -26,13 +26,16 @@ export default function Rainforest({ tracks, insights, onRestart, playButtonSoun
   }, [])
   return <section className="forest-scene" aria-labelledby="forest-title">
     <div className="forest-stage">
-    <ForestCanvas tracks={tracks} onPlantHover={playPlant} />
+    <ForestCanvas tracks={tracks} onPlantHover={playPlant} onLensOpen={playLens} />
     <footer className="forest-controls">
     <button className="forest-restart" type="button" onClick={onRestart}>Restart</button>
     <div className="forest-guides" ref={guides}>
     <button className="forest-sound" type="button" aria-pressed={enabled}
       aria-label={enabled ? 'Mute plant sounds' : 'Enable plant sounds'}
-      title={enabled ? 'Mute plant sounds' : 'Enable plant sounds'} onClick={toggleSound}>
+      title={enabled ? 'Mute plant sounds' : 'Enable plant sounds'} onClick={() => {
+        playButtonSound('sound')
+        toggleSound()
+      }}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4Z" />
@@ -65,6 +68,7 @@ export default function Rainforest({ tracks, insights, onRestart, playButtonSoun
       <p className="eyebrow">Your musical sanctuary</p>
       <h1 id="forest-title" ref={heading} tabIndex={-1}>Floresta Sonora</h1>
       <p>{tracks.length} songs have taken root.</p>
+      {loadingNight && <p role="status">Loading nighttime instruments…</p>}
       {error && <p role="alert">{error}</p>}
     </header>
   </section>

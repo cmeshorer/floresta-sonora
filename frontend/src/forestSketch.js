@@ -4,10 +4,10 @@ import { updatePlantBounds, findHoveredPlant } from './forest/interaction'
 import { renderPlant } from './forest/renderPlant'
 import { drawLoupe } from './forest/loupe'
 import { updateMotion } from './forest/motion'
-import { sceneLight } from './forest/daylight'
+import { sceneLight, cycleTime } from './forest/daylight'
 import { drawFireflies } from './forest/atmosphere'
 
-export function createForestSketch(tracks, container, onPlantHover) {
+export function createForestSketch(tracks, container, onPlantHover, onLensOpen) {
   let plants = []
   let pointer = null
   let selectedPlant = null
@@ -40,7 +40,9 @@ export function createForestSketch(tracks, container, onPlantHover) {
         pointer = pointerPosition(event)
         const hovered = selectedPlant || scene?.querySelector('.forest-guides details[open]')
           ? null : findHoveredPlant(plants, pointer)
-        if (hovered && hovered !== lastSoundPlant) onPlantHover?.(hovered.track)
+        if (hovered && hovered !== lastSoundPlant) {
+          onPlantHover?.(hovered.track, cycleTime(p.millis()).hour)
+        }
         lastSoundPlant = hovered
       })
       canvas.elt.addEventListener('pointerleave', () => { pointer = null; lastSoundPlant = null })
@@ -55,6 +57,7 @@ export function createForestSketch(tracks, container, onPlantHover) {
         canvas.elt.focus({ preventScroll: true })
         updateMotion(plants, p.millis(), motionPreference.matches)
         selectedPlant = findHoveredPlant(plants, pointerPosition(event))
+        if (selectedPlant) onLensOpen?.(selectedPlant.track, cycleTime(p.millis()).hour)
       }
       document.addEventListener('click', handleClick)
       const removeSketch = p.remove.bind(p)
