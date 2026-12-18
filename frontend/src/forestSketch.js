@@ -100,7 +100,9 @@ export function createForestSketch(tracks, container, onPlantHover, onLensOpen) 
       }
       updateMotion(plants, p.millis(), motionPreference.matches)
       const hovered = findHoveredPlant(plants, pointer)
-      p.cursor(hovered ? 'pointer' : 'default')
+      p.drawingContext.canvas.style.cursor = selectedPlant || hovered
+        ? 'url("/cursors/dragonfly.svg") 16 8, pointer'
+        : 'default'
 
       const renderState = { light, hovered, selected: selectedPlant, reducedMotion: motionPreference.matches }
       for (const plant of plants) renderPlant(p, plant, renderState)
